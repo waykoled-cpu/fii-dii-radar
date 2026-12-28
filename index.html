@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FII / DII Big Player Radar</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #2ea043;
+      --red: #f85149;
+      --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .badge { background: #1f2937; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .label { font-size: 0.82rem; color: var(--muted); }
+    .val { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .sub { font-size: 0.82rem; margin-top: 4px; }
+    .pos { color: #3fb950; }
+    .neg { color: #ff7b72; }
+    .signal { border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid var(--border); background: #112218; }
+    .signal.bear { background: #261417; }
+    .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .note { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>📊 FII / DII Big Player Radar</h1>
+      <div class="badge" id="meta">लोड होत आहे...</div>
+    </div>
+
+    <div class="signal" id="signalBox">
+      <strong id="signalTitle">कल तपासत आहे...</strong>
+      <div id="signalText" style="margin-top:4px; color:var(--muted);"></div>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="chart-box">
+      <canvas id="oiChart" height="130"></canvas>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>घटक</th>
+            <th>Index Future Net</th>
+            <th>Call Net</th>
+            <th>Put Net</th>
+            <th>1-Day Call Δ</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="note">डेटा स्रोत: NSE Participant OI (`data.json`) • ०-खर्च GitHub Pages डॅशबोर्ड</div>
+  </div>
+
+  <script>
+    const fmt = (n) => {
+      if (n === undefined || n === null) return "-";
+      const sign = n > 0 ? "+" : "";
+      if (Math.abs(n) >= 100000) return sign + (n / 100000).toFixed(2) + "L";
+      if (Math.abs(n) >= 1000) return sign + (n / 1000).toFixed(1) + "K";
+      return sign + n;
+    };
+    const cls = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "");
+
+    async function loadData() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now());
+        if (!res.ok) throw new Error("data.json सापडली नाही");
+        const d = await res.json();
+
+        const latest = d.latest || { date: "-", data: {} };
+        const chg = d.change || {};
+        document.getElementById("meta").textContent = `तारीख: ${latest.date} • अपडेट: ${d.updated_at || "-"}`;
+
+        const order = ["FII", "Pro", "Client", "DII"];
+        const cardsEl = document.getElementById("cards");
+        const tbody = document.getElementById("tableBody");
+        cardsEl.innerHTML = "";
+        tbody.innerHTML = "";
+
+        const futArr = [], callArr = [], putArr = [];
+
+        order.forEach((p) => {
+          const row = (latest.data && latest.data[p]) || {};
+          const c = chg[p] || {};
+          const fut = row.Future_Index_Net ?? 0;
+          const call = row.Option_Call_Net ?? 0;
+          const put = row.Option_Put_Net ?? 0;
+          const callChg = c.Option_Call_Chg ?? 0;
+
+          futArr.push(fut / 1000);
+          callArr.push(call / 1000);
+          putArr.push(put / 1000);
+
+          cardsEl.innerHTML += `
+            <div class="card">
+              <div class="label">${p} Index Future Net</div>
+              <div class="val ${cls(fut)}">${fmt(fut)}</div>
+              <div class="sub">Call: <span class="${cls(call)}">${fmt(call)}</span> | Put: <span class="${cls(put)}">${fmt(put)}</span></div>
+            </div>
+          `;
+
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${p}</strong></td>
+              <td class="${cls(fut)}">${fmt(fut)}</td>
+              <td class="${cls(call)}">${fmt(call)}</td>
+              <td class="${cls(put)}">${fmt(put)}</td>
+              <td class="${cls(callChg)}">${fmt(callChg)}</td>
+            </tr>
+          `;
+        });
+
+        const fiiFut = (latest.data?.FII?.Future_Index_Net ?? 0);
+        const fiiCallChg = (chg?.FII?.Option_Call_Chg ?? 0);
+        const sigBox = document.getElementById("signalBox");
+        const sigTitle = document.getElementById("signalTitle");
+        const sigText = document.getElementById("signalText");
+
+        if (fiiCallChg > 0 || fiiFut > -50000) {
+          sigBox.classList.remove("bear");
+          sigTitle.textContent = "🟢 संभाव्य कल: शॉर्ट कव्हरिंग / बाउन्सकडे लक्ष";
+          sigText.textContent = "FII ने कॉल शॉर्ट कमी केले किंवा फ्युचर्समध्ये आधार दिसतो आहे. उद्या सकाळी १५-मिनिटांच्या कन्फर्मेशननंतरच ट्रेड घ्या.";
+        } else {
+          sigBox.classList.add("bear");
+          sigTitle.textContent = "🔴 संभाव्य कल: सावधगिरी / मंदीचा दबाव";
+          sigText.textContent = "FII ची एकूण फ्युचर्स व ऑप्शन पोझिशन अजूनही दबावाखाली आहे. सपोर्ट तुटल्यावर घाई करू नका.";
+        }
+
+        new Chart(document.getElementById("oiChart"), {
+          type: "bar",
+          data: {
+            labels: order,
+            datasets: [
+              { label: "Future Net (K)", data: futArr, backgroundColor: "#2ea043" },
+              { label: "Call Net (K)", data: callArr, backgroundColor: "#58a6ff" },
+              { label: "Put Net (K)", data: putArr, backgroundColor: "#f85149" }
+            ]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: "#e6edf3" } } },
+            scales: {
+              x: { ticks: { color: "#e6edf3" } },
+              y: { ticks: { color: "#8b949e" } }
+            }
+          }
+        });
+      } catch (e) {
+        document.getElementById("meta").textContent = "डेटा प्रतीक्षेत";
+        document.getElementById("signalTitle").textContent = "⚠️ आधी Actions मधून data.json तयार करा";
+        document.getElementById("signalText").textContent = e.message;
+      }
+    }
+    loadData();
+  </script>
+</body>
+</html>
