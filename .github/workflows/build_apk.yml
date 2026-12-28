@@ -37,16 +37,18 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
-          [ -f data.json ] && cp data.json www/ || true
-          [ -f option_chain.json ] && cp option_chain.json www/ || true
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.dipak.fiidiiradar",
             "appName": "FII DII Radar",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "url": "https://waykoled-cpu.github.io/fii-dii-radar/",
+              "cleartext": false
+            }
           }
           EOF
-
+          
       - name: Install Capacitor and sync Android
         run: |
           npm install
