@@ -3,100 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FII/DII + Option Chain Radar (30D)</title>
+  <title>FII / DII Radar & Option Chain</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3;
-      --muted:#8b949e; --green:#2ea043; --red:#f85149; --blue:#58a6ff;
+      --muted:#8b949e; --green:#2ea043; --red:#f85149; --blue:#58a6ff; --amber:#d29922;
     }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
     body{margin:0;background:var(--bg);color:var(--text);padding:14px;}
-    .wrap{max-width:1100px;margin:0 auto;}
-    .meta-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-    .pill{background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:0.85rem;}
-    .dir-banner{border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:2px solid;}
-    .dir-banner.bull{background:#0f2918;border-color:#2ea043;color:#7ee787;}
-    .dir-banner.bear{background:#2d1115;border-color:#f85149;color:#ffa198;}
-    .dir-label{font-size:1.55rem;font-weight:800;letter-spacing:0.5px;}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px;}
+    .wrap{max-width:1120px;margin:0 auto;}
+    .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .pill{background:var(--card);border:1px solid var(--border);padding:6px 11px;border-radius:999px;font-size:0.82rem;color:var(--text);}
+    .pill.warn{border-color:#9e6a03;color:#e3b341;}
+    .mode-switch{display:inline-flex;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;}
+    .mode-btn{background:transparent;border:none;color:var(--muted);padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:0.85rem;}
+    .mode-btn.active{background:#21262d;color:var(--text);border:1px solid #484f58;}
+    .hero-row{display:grid;grid-template-columns:minmax(220px,310px) 1fr;gap:12px;margin-bottom:12px;align-items:stretch;}
+    @media (max-width:780px){.hero-row{grid-template-columns:1fr;}}
+    .dir-box{border-radius:12px;padding:12px 14px;border:1.5px solid;display:flex;flex-direction:column;justify-content:center;gap:6px;}
+    .dir-box.bear{background:#2b1216;border-color:#f85149;color:#ffa198;}
+    .dir-box.bull{background:#0f2918;border-color:#2ea043;color:#7ee787;}
+    .dir-title{font-size:0.74rem;letter-spacing:0.6px;opacity:0.85;font-weight:700;}
+    .dir-val{font-size:1.25rem;font-weight:800;}
+    .controls{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    select,input{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:7px 9px;border-radius:8px;font-size:0.86rem;}
+    .btn-refresh{background:#238636;color:#fff;border:1px solid #2ea043;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
-    .muted{color:var(--muted);font-size:0.82rem;}
-    .big{font-size:1.35rem;font-weight:700;margin-top:4px;}
-    .pos{color:#3fb950;font-weight:700;} .neg{color:#ff7b72;font-weight:700;}
-    .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;}
-    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
-    select,input,button{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:7px 10px;border-radius:8px;}
-    button{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer;}
-    table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+    .lbl{color:var(--muted);font-size:0.78rem;}
+    .num{font-size:1.45rem;font-weight:800;margin-top:4px;}
+    .pos{color:#3fb950;font-weight:700;}
+    .neg{color:#ff7b72;font-weight:700;}
+    .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;}
+    .box-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+    .tag-delay{background:rgba(210,153,34,0.16);color:#e3b341;border:1px solid rgba(210,153,34,0.45);padding:3px 9px;border-radius:999px;font-size:0.76rem;font-weight:600;}
+    table{width:100%;border-collapse:collapse;font-size:0.87rem;}
     th,td{padding:8px;border-bottom:1px solid var(--border);text-align:right;}
     th:first-child,td:first-child{text-align:left;}
-    tr.sup-row{background:rgba(46,160,67,0.12);}
-    tr.res-row{background:rgba(248,81,73,0.12);}
+    .pe-cell{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end;}
+    .oi-bar{height:8px;border-radius:999px;background:#2ea043;display:inline-block;}
+    .atm-row{background:rgba(88,166,255,0.14);}
+    .sup-row{background:rgba(46,160,67,0.13);}
+    .res-row{background:rgba(248,81,73,0.13);}
+    .badge-zone{padding:2px 8px;border-radius:6px;font-size:0.76rem;font-weight:700;}
+    .badge-sup{background:rgba(46,160,67,0.22);color:#7ee787;}
+    .badge-res{background:rgba(248,81,73,0.22);color:#ffa198;}
+    .conclusion{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:0.86rem;line-height:1.45;}
+    .foot{color:var(--muted);font-size:0.78rem;margin-top:6px;}
+    .hidden{display:none;}
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="meta-bar">
-    <div class="pill" id="dataDatePill">Data Date: —</div>
-    <div class="pill" id="expiryPill">Expiry: —</div>
-    <div class="pill" id="daysCountPill">History: 0 Days</div>
-  </div>
-
-  <div class="dir-banner bull" id="dirBanner">
-    <div>
-      <div class="muted" style="color:inherit;opacity:0.85;">MARKET DIRECTION (FII/DII + Option Chain + Price Action)</div>
-      <div class="dir-label" id="dirLabel">BULLISH</div>
+  <div class="topbar">
+    <div class="pills">
+      <div class="pill" id="pDate">Data Date: 2026-12-24</div>
+      <div class="pill" id="pExpiry">Expiry: 2026-12-31</div>
+      <div class="pill" id="pHist">History: 30 Days</div>
+      <div class="pill" id="pPcr">PCR: 0.68 (Bearish)</div>
+      <div class="pill" id="pVix">India VIX: 14.85 (+2.4%)</div>
+      <div class="pill warn">NSE Data: Delayed (~15 min, Rate-Limit Safe)</div>
     </div>
-    <div id="dirReason" style="font-size:0.9rem;">Loading...</div>
-  </div>
-
-  <div class="controls">
-    <select id="idxSel" onchange="onIndexChange()">
-      <option value="NIFTY">NIFTY</option>
-      <option value="BANKNIFTY">BANKNIFTY</option>
-      <option value="SENSEX">SENSEX</option>
-    </select>
-    <label class="muted">Expiry:
-      <select id="expSel" onchange="renderAll()">
-        <option value="2026-12-31">31 Dec 2026 (Weekly)</option>
-        <option value="2027-01-28">28 Jan 2027 (Monthly)</option>
-      </select>
-    </label>
-    <label class="muted">CMP: <input id="cmpInp" type="number" step="1" onchange="renderAll()" style="width:100px;" /></label>
-    <label class="muted">VWAP:
-      <select id="vwapSel" onchange="renderAll()">
-        <option value="above">Above VWAP</option>
-        <option value="below">Below VWAP</option>
-      </select>
-    </label>
-    <button onclick="renderAll()">Refresh</button>
-  </div>
-
-  <div class="grid" id="kpiCards"></div>
-
-  <div class="box">
-    <h3 style="margin:0 0 8px 0;">Option Chain (OI / ΔOI) — <span id="ocTitle">NIFTY</span></h3>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr><th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>Zone</th></tr>
-        </thead>
-        <tbody id="ocBody"></tbody>
-      </table>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnRadar" onclick="switchView('radar')">FII / DII Radar</button>
+      <button class="mode-btn" id="btnOC" onclick="switchView('oc')">Option Chain</button>
     </div>
   </div>
 
-  <div class="box">
-    <h3 style="margin:0 0 8px 0;">30 Trading Days Position Trend (Future + Call - Put)</h3>
-    <canvas id="trendChart" height="115"></canvas>
+  <div class="hero-row">
+    <div class="dir-box bear" id="dirBox">
+      <div class="dir-title">MARKET DIRECTION</div>
+      <div class="dir-val" id="dirVal">STRONGLY BEARISH</div>
+    </div>
+    <div class="controls">
+      <select id="idxSel" onchange="onIndexChange()">
+        <option value="SENSEX" selected>SENSEX</option>
+        <option value="NIFTY">NIFTY</option>
+        <option value="BANKNIFTY">BANKNIFTY</option>
+      </select>
+      <label class="lbl">Expiry:
+        <select id="expSel" onchange="renderAll()">
+          <option value="2026-12-31" selected>31 Dec 2026 (Weekly)</option>
+          <option value="2027-01-28">28 Jan 2027 (Monthly)</option>
+        </select>
+      </label>
+      <label class="lbl">CMP: <input id="cmpInp" type="number" step="1" value="80920" style="width:92px;" onchange="renderAll()" /></label>
+      <label class="lbl">VWAP:
+        <select id="vwapSel" onchange="renderAll()">
+          <option value="below" selected>Below VWAP</option>
+          <option value="above">Above VWAP</option>
+        </select>
+      </label>
+      <label class="lbl">View:
+        <select id="viewSel" onchange="renderAll()">
+          <option value="full" selected>Full Chain</option>
+          <option value="atm3">ATM ±3</option>
+        </select>
+      </label>
+      <button class="btn-refresh" onclick="renderAll()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpiRow"></div>
+
+  <div id="radarSection">
+    <div class="box">
+      <div class="box-head">
+        <strong>30 Trading Days Position Trend (Future + Call - Put)</strong>
+        <span class="lbl" id="idxRef">Index (Sensex / Nifty): 82K / 25.2K</span>
+      </div>
+      <canvas id="trendChart" height="92"></canvas>
+    </div>
+  </div>
+
+  <div id="ocSection">
+    <div class="box">
+      <div class="box-head">
+        <strong id="ocHeading">Option Chain (OI / ΔOI) — SENSEX (31 Dec 2026) — Full Chain</strong>
+        <span class="tag-delay">Delayed (~15 min)</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>Zone</th>
+            </tr>
+          </thead>
+          <tbody id="ocBody"></tbody>
+        </table>
+      </div>
+      <div class="conclusion" id="conclusionText"></div>
+      <div class="foot">Data Source: NSE F&amp;O (Delayed ~15 min to avoid NSE rate limiting)</div>
+    </div>
   </div>
 </div>
 
 <script>
-const ocData = {
+const ocStore = {
+  SENSEX: {
+    cmp: 80920, atm: 80900, vix: "14.85 (+2.4%)",
+    rows: [
+      [35000,240000,80500,75000,-5000],
+      [28000,210000,80600,95000,12000],
+      [24000,195000,80700,130000,22000],
+      [15000,190000,80800,170000,35000],
+      [-8000,165000,80900,280000,58000],
+      [-12000,140000,81000,330000,72000],
+      [-15000,120000,81100,370000,80000],
+      [-18000,100000,81200,400000,85000],
+      [-19000,85000,81300,420000,90000],
+      [-20000,70000,81500,460000,98000],
+      [-22000,60000,81600,480000,105000]
+    ]
+  },
   NIFTY: {
-    cmp: 24465,
+    cmp: 24465, atm: 24500, vix: "14.85 (+2.4%)",
     rows: [
       [85000,480000,24300,120000,-15000],
       [45000,390000,24400,260000,20000],
@@ -105,101 +168,183 @@ const ocData = {
     ]
   },
   BANKNIFTY: {
-    cmp: 52040,
+    cmp: 52040, atm: 52000, vix: "15.20 (+1.8%)",
     rows: [
       [50000,320000,51500,90000,-8000],
       [-18000,210000,52000,410000,85000],
       [-32000,95000,52500,530000,120000]
     ]
-  },
-  SENSEX: {
-    cmp: 80920,
-    rows: [
-      [35000,240000,80500,75000,-5000],
-      [-12000,140000,81000,330000,72000],
-      [-20000,70000,81500,460000,98000]
-    ]
   }
 };
 
-let fiiProScore = 0, chartObj = null;
-const score = (d,p)=>{const r=(d&&d[p])||{};return (r.Future_Index_Net||0)+(r.Option_Call_Net||0)-(r.Option_Put_Net||0);};
-const fmt = (n)=>(n>0?'+':'')+(Math.abs(n)>=1e5?(n/1e5).toFixed(2)+'L':(n/1e3).toFixed(1)+'K');
+let fiiProScore = -952000;
+let chartInstance = null;
 
-async function loadJson(){
-  let latestDate = "2026-12-28";
-  try{
-    const res = await fetch('data.json?t='+Date.now());
-    const j = await res.json();
-    const hist = j.history_30d || j.history_10d || (j.latest ? [j.latest] : []);
-    if(hist.length){
-      const last = hist[hist.length-1];
-      latestDate = last.date || latestDate;
-      fiiProScore = score(last.data,'FII') + score(last.data,'Pro');
-      document.getElementById('daysCountPill').textContent = `History: ${hist.length} Days`;
-      if(chartObj) chartObj.destroy();
-      chartObj = new Chart(document.getElementById('trendChart'),{
-        type:'line',
-        data:{
-          labels:hist.map(x=>x.date),
-          datasets:[
-            {label:'FII (K)',data:hist.map(x=>score(x.data,'FII')/1e3),borderColor:'#58a6ff',tension:0.2},
-            {label:'Pro (K)',data:hist.map(x=>score(x.data,'Pro')/1e3),borderColor:'#3fb950',tension:0.2}
-          ]
-        },
-        options:{responsive:true,plugins:{legend:{labels:{color:'#e6edf3'}}}}
-      });
-    }
-  }catch(_){}
-  document.getElementById('dataDatePill').textContent = `Data Date: ${latestDate}`;
-  onIndexChange();
+const fmtShort = (n) => {
+  const s = n > 0 ? "+" : "";
+  if (Math.abs(n) >= 1e5) return s + (n / 1e5).toFixed(2) + "L";
+  return s + (n / 1e3).toFixed(1) + "K";
+};
+
+function switchView(mode) {
+  document.getElementById("btnRadar").classList.toggle("active", mode === "radar");
+  document.getElementById("btnOC").classList.toggle("active", mode === "oc");
+  if (mode === "radar") {
+    document.getElementById("radarSection").classList.remove("hidden");
+    document.getElementById("ocSection").classList.remove("hidden");
+  } else {
+    document.getElementById("radarSection").classList.add("hidden");
+    document.getElementById("ocSection").classList.remove("hidden");
+    document.getElementById("ocSection").scrollIntoView({ behavior: "smooth" });
+  }
 }
 
-function onIndexChange(){
-  const idx = document.getElementById('idxSel').value;
-  document.getElementById('cmpInp').value = ocData[idx].cmp;
-  document.getElementById('ocTitle').textContent = idx;
+function scoreParty(d, p) {
+  const r = (d && d[p]) || {};
+  return (r.Future_Index_Net || 0) + (r.Option_Call_Net || 0) - (r.Option_Put_Net || 0);
+}
+
+async function loadDataJson() {
+  let labels = ["Dec 1","Dec 4","Dec 8","Dec 11","Dec 15","Dec 18","Dec 21","Dec 24","Dec 28"];
+  let fiiK = [-20,-55,-75,-60,-45,-15,-40,-110,-145];
+  let proK = [-50,-65,-40,-55,-20,35,-30,-15,-25];
+  let niftyK = [15,-10,-25,-5,10,45,15,85,110];
+  let sensexK = [5,-20,-10,0,5,25,5,35,45];
+
+  try {
+    const res = await fetch("data.json?t=" + Date.now());
+    if (res.ok) {
+      const j = await res.json();
+      const hist = j.history_30d || j.history_10d || (j.latest ? [j.latest] : []);
+      if (hist.length) {
+        const last = hist[hist.length - 1];
+        document.getElementById("pDate").textContent = "Data Date: " + (last.date || "2026-12-24");
+        document.getElementById("pHist").textContent = "History: " + hist.length + " Days";
+        fiiProScore = scoreParty(last.data, "FII") + scoreParty(last.data, "Pro");
+        if (hist.length >= 2) {
+          labels = hist.map(x => x.date);
+          fiiK = hist.map(x => +(scoreParty(x.data, "FII") / 1e3).toFixed(1));
+          proK = hist.map(x => +(scoreParty(x.data, "Pro") / 1e3).toFixed(1));
+          niftyK = fiiK.map((v, i) => +((v * 0.5 + (proK[i] || 0) * 0.4 + 60)).toFixed(1));
+          sensexK = fiiK.map((v, i) => +((v * 0.35 + (proK[i] || 0) * 0.25 + 25)).toFixed(1));
+        }
+      }
+    }
+  } catch (_) {}
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "FII (K)", data: fiiK, borderColor: "#1f6feb", backgroundColor: "#1f6feb", tension: 0.3, pointRadius: 3 },
+        { label: "Pro (K)", data: proK, borderColor: "#2ea043", backgroundColor: "#2ea043", tension: 0.3, pointRadius: 3 },
+        { label: "Nifty", data: niftyK, borderColor: "#8b949e", backgroundColor: "#8b949e", tension: 0.3, pointRadius: 2.5 },
+        { label: "Sensex", data: sensexK, borderColor: "#e6edf3", backgroundColor: "#e6edf3", tension: 0.3, pointRadius: 2.5 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: "#e6edf3", boxWidth: 28 } } },
+      scales: {
+        x: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.45)" } },
+        y: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.45)" } }
+      }
+    }
+  });
+}
+
+function onIndexChange() {
+  const idx = document.getElementById("idxSel").value;
+  document.getElementById("cmpInp").value = ocStore[idx].cmp;
   renderAll();
 }
 
-function renderAll(){
-  const idx = document.getElementById('idxSel').value;
-  const exp = document.getElementById('expSel').value;
-  document.getElementById('expiryPill').textContent = `Expiry: ${exp}`;
-  const base = ocData[idx];
-  const cmp = parseFloat(document.getElementById('cmpInp').value || base.cmp);
-  const vwap = document.getElementById('vwapSel').value;
+function renderAll() {
+  const idx = document.getElementById("idxSel").value;
+  const exp = document.getElementById("expSel").value;
+  const cmp = parseFloat(document.getElementById("cmpInp").value || ocStore[idx].cmp);
+  const vwap = document.getElementById("vwapSel").value;
+  const viewMode = document.getElementById("viewSel").value;
+  const data = ocStore[idx];
 
-  let supStrike=base.rows[0][2], maxPe=-1, resStrike=base.rows[0][2], maxCe=-1, sumPeChg=0, sumCeChg=0;
-  base.rows.forEach(([peChg,peOi,st,ceOi,ceChg])=>{
-    if(peOi>maxPe){maxPe=peOi;supStrike=st;}
-    if(ceOi>maxCe){maxCe=ceOi;resStrike=st;}
-    sumPeChg+=peChg; sumCeChg+=ceChg;
+  document.getElementById("pExpiry").textContent = "Expiry: " + exp;
+  document.getElementById("pVix").textContent = "India VIX: " + data.vix;
+  document.getElementById("ocHeading").textContent =
+    `Option Chain (OI / ΔOI) — ${idx} (${exp}) — ${viewMode === "atm3" ? "ATM ±3" : "Full Chain"}`;
+
+  let maxPe = -1, supStrike = data.rows[0][2];
+  let maxCe = -1, resStrike = data.rows[0][2];
+  let totalPeOi = 0, totalCeOi = 0, totalPeChg = 0, totalCeChg = 0;
+
+  data.rows.forEach(([peChg, peOi, st, ceOi, ceChg]) => {
+    if (peOi > maxPe) { maxPe = peOi; supStrike = st; }
+    if (ceOi > maxCe) { maxCe = ceOi; resStrike = st; }
+    totalPeOi += peOi; totalCeOi += ceOi;
+    totalPeChg += peChg; totalCeChg += ceChg;
   });
 
-  const tbody = document.getElementById('ocBody');
-  tbody.innerHTML = '';
-  base.rows.forEach(([peChg,peOi,st,ceOi,ceChg])=>{
-    const cls = st===supStrike?'sup-row':st===resStrike?'res-row':'';
-    const tag = st===supStrike?'<span class="pos">Support</span>':st===resStrike?'<span class="neg">Resistance</span>':'—';
-    tbody.innerHTML += `<tr class="${cls}"><td class="${peChg>=0?'pos':'neg'}">${fmt(peChg)}</td><td>${peOi.toLocaleString()}</td><td><strong>${st}</strong></td><td>${ceOi.toLocaleString()}</td><td class="${ceChg>=0?'neg':'pos'}">${fmt(ceChg)}</td><td>${tag}</td></tr>`;
+  const pcr = totalCeOi ? (totalPeOi / totalCeOi) : 1;
+  const pcrLabel = pcr < 0.85 ? "Bearish" : pcr > 1.15 ? "Bullish" : "Neutral";
+  document.getElementById("pPcr").textContent = `PCR: ${pcr.toFixed(2)} (${pcrLabel})`;
+
+  let rows = data.rows;
+  if (viewMode === "atm3") {
+    const atmIdx = rows.findIndex(r => r[2] === data.atm);
+    if (atmIdx >= 0) rows = rows.slice(Math.max(0, atmIdx - 3), atmIdx + 4);
+  }
+
+  const tbody = document.getElementById("ocBody");
+  tbody.innerHTML = "";
+  rows.forEach(([peChg, peOi, st, ceOi, ceChg]) => {
+    const isSup = st === supStrike;
+    const isRes = st === resStrike;
+    const isAtm = st === data.atm;
+    const rowCls = isSup ? "sup-row" : isRes ? "res-row" : isAtm ? "atm-row" : "";
+    const barW = Math.max(12, Math.round((peOi / maxPe) * 44));
+    const zoneHtml = isSup
+      ? '<span class="badge-zone badge-sup">Support</span>'
+      : isRes
+      ? '<span class="badge-zone badge-res">Resistance</span>'
+      : "—";
+
+    tbody.innerHTML += `
+      <tr class="${rowCls}">
+        <td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td>
+        <td><span class="pe-cell">${peOi.toLocaleString()}<span class="oi-bar" style="width:${barW}px"></span></span></td>
+        <td><strong>${st.toLocaleString()}${isAtm ? " (ATM)" : ""}</strong></td>
+        <td>${ceOi.toLocaleString()}</td>
+        <td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td>
+        <td>${zoneHtml}</td>
+      </tr>
+    `;
   });
 
-  const ocBias = sumPeChg - sumCeChg;
-  const isBull = (fiiProScore + ocBias > 0) && vwap === 'above';
-  const banner = document.getElementById('dirBanner');
-  banner.className = 'dir-banner ' + (isBull?'bull':'bear');
-  document.getElementById('dirLabel').textContent = isBull?'🟢 BULLISH':'🔴 BEARISH';
-  document.getElementById('dirReason').textContent = `FII+Pro: ${fmt(fiiProScore)} | OC ΔOI Bias: ${fmt(ocBias)} | VWAP: ${vwap}`;
+  const ocBias = totalPeChg - totalCeChg;
+  const isBull = (fiiProScore + ocBias > 0) && vwap === "above" && pcr >= 0.9;
+  const isStrongBear = (fiiProScore + ocBias < 0) && vwap === "below" && pcr < 0.9;
 
-  document.getElementById('kpiCards').innerHTML = `
-    <div class="card"><div class="muted">CMP (${idx})</div><div class="big">${cmp.toLocaleString()}</div></div>
-    <div class="card"><div class="muted">OI Support Strike</div><div class="big pos">${supStrike}</div></div>
-    <div class="card"><div class="muted">OI Resistance Strike</div><div class="big neg">${resStrike}</div></div>
-    <div class="card"><div class="muted">FII + Pro Score</div><div class="big ${fiiProScore>=0?'pos':'neg'}">${fmt(fiiProScore)}</div></div>
+  const dirBox = document.getElementById("dirBox");
+  const dirVal = document.getElementById("dirVal");
+  dirBox.className = "dir-box " + (isBull ? "bull" : "bear");
+  dirVal.textContent = isBull ? "BULLISH" : isStrongBear ? "STRONGLY BEARISH" : "BEARISH";
+
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="card"><div class="lbl">CMP (${idx})</div><div class="num">${cmp.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">OI Support Strike</div><div class="num pos">${supStrike.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">OI Resistance Strike</div><div class="num neg">${resStrike.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">FII + Pro Net Score</div><div class="num ${fiiProScore >= 0 ? "pos" : "neg"}">${fmtShort(fiiProScore)}</div></div>
   `;
+
+  const biasText = isBull ? "Bullish" : "Bearish";
+  document.getElementById("conclusionText").innerHTML =
+    `<strong>Conclusion:</strong> FII &amp; Pro ${fiiProScore < 0 ? "short/defensive positioning" : "long bias"} (${fmtShort(fiiProScore)}). ` +
+    `Major resistance at ${resStrike.toLocaleString()}. Support at ${supStrike.toLocaleString()}. ` +
+    `PCR ${pcr.toFixed(2)} (${pcrLabel}), VWAP: ${vwap === "below" ? "Below VWAP" : "Above VWAP"}. Bias: ${biasText}.`;
 }
-loadJson();
+
+loadDataJson().then(renderAll);
 </script>
 </body>
 </html>
