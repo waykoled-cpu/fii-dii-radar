@@ -12,7 +12,7 @@ def fetch_nse_csv(date_obj):
     date_str = date_obj.strftime("%d%m%Y")
     url = f"https://archives.nseindia.com/content/nsccl/fao_participant_oi_{date_str}.csv"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Accept": "text/csv,*/*;q=0.8",
         "Referer": "https://www.nseindia.com/"
     }
@@ -20,7 +20,7 @@ def fetch_nse_csv(date_obj):
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.status == 200:
-                return response_text if (response_text := resp.read().decode("utf-8")) else None, date_obj.strftime("%Y-%m-%d"), url
+                return resp.read().decode("utf-8"), date_obj.strftime("%Y-%m-%d"), url
     except Exception:
         return None, None, url
     return None, None, url
@@ -45,14 +45,17 @@ def parse_oi_csv(csv_text):
 def main():
     history = []
     if os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-            history = json.load(f)
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+                history = json.load(f)
+        except Exception:
+            history = []
 
     by_date = {item["date"]: item for item in history if "date" in item}
     today = datetime.now(IST)
 
-    # मागील ५० दिवसांतून ३० ट्रेडिंग दिवस घ्या
-    for offset in range(0, 50):
+    # मागील ६० दिवसांमधून उपलब्ध ट्रेडिंग दिवस गोळा करा (शनिवार/रविवार वगळून)
+    for offset in range(0, 60):
         d = today - timedelta(days=offset)
         if d.weekday() >= 5:
             continue
@@ -65,7 +68,9 @@ def main():
             if "FII" in parsed and "Client" in parsed:
                 by_date[date_iso] = {"date": date_iso, "source_url": url, "data": parsed}
 
+    # तारखेनुसार क्रम लावून फक्त शेवटचे ३० ट्रेडिंग दिवस ठेवा (जुना दिवस आपोआप निघून जाईल)
     days_30 = [by_date[k] for k in sorted(by_date.keys())][-30:]
+
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(days_30, f, indent=2, ensure_ascii=False)
 
