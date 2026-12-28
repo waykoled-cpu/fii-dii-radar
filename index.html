@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,19 +13,19 @@
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
     body{margin:0;background:var(--bg);color:var(--text);padding:14px;}
     .wrap{max-width:1100px;margin:0 auto;}
+    .meta-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+    .pill{background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:0.85rem;}
     .dir-banner{border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:2px solid;}
     .dir-banner.bull{background:#0f2918;border-color:#2ea043;color:#7ee787;}
     .dir-banner.bear{background:#2d1115;border-color:#f85149;color:#ffa198;}
-    .dir-label{font-size:1.5rem;font-weight:800;}
-    .meta-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-    .pill{background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:0.85rem;}
+    .dir-label{font-size:1.55rem;font-weight:800;letter-spacing:0.5px;}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px;}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
     .muted{color:var(--muted);font-size:0.82rem;}
     .big{font-size:1.35rem;font-weight:700;margin-top:4px;}
     .pos{color:#3fb950;font-weight:700;} .neg{color:#ff7b72;font-weight:700;}
     .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;}
-    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
     select,input,button{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:7px 10px;border-radius:8px;}
     button{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer;}
     table{width:100%;border-collapse:collapse;font-size:0.88rem;}
@@ -38,17 +38,17 @@
 <body>
 <div class="wrap">
   <div class="meta-bar">
-    <div class="pill" id="dataDatePill">डेटा तारीख: —</div>
-    <div class="pill" id="expiryPill">एक्स्पायरी: —</div>
-    <div class="pill" id="daysCountPill">इतिहास: 0 दिवस</div>
+    <div class="pill" id="dataDatePill">Data Date: —</div>
+    <div class="pill" id="expiryPill">Expiry: —</div>
+    <div class="pill" id="daysCountPill">History: 0 Days</div>
   </div>
 
   <div class="dir-banner bull" id="dirBanner">
     <div>
-      <div class="muted" style="color:inherit;opacity:0.85;">एकूण दिशा (FII/DII + Option Chain + Price Action)</div>
+      <div class="muted" style="color:inherit;opacity:0.85;">MARKET DIRECTION (FII/DII + Option Chain + Price Action)</div>
       <div class="dir-label" id="dirLabel">BULLISH</div>
     </div>
-    <div id="dirReason" style="font-size:0.9rem;">डेटा लोड होत आहे...</div>
+    <div id="dirReason" style="font-size:0.9rem;">Loading...</div>
   </div>
 
   <div class="controls">
@@ -70,17 +70,17 @@
         <option value="below">Below VWAP</option>
       </select>
     </label>
-    <button onclick="renderAll()">रिफ्रेश करा</button>
+    <button onclick="renderAll()">Refresh</button>
   </div>
 
   <div class="grid" id="kpiCards"></div>
 
   <div class="box">
-    <h3 style="margin:0 0 8px 0;">ऑप्शन चेन (OI / ΔOI)</h3>
+    <h3 style="margin:0 0 8px 0;">Option Chain (OI / ΔOI) — <span id="ocTitle">NIFTY</span></h3>
     <div style="overflow-x:auto;">
       <table>
         <thead>
-          <tr><th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>स्थिती</th></tr>
+          <tr><th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>Zone</th></tr>
         </thead>
         <tbody id="ocBody"></tbody>
       </table>
@@ -88,7 +88,7 @@
   </div>
 
   <div class="box">
-    <h3 style="margin:0 0 8px 0;">मागील ३० ट्रेडिंग दिवसांचा Position ट्रेंड (Future + Call - Put)</h3>
+    <h3 style="margin:0 0 8px 0;">30 Trading Days Position Trend (Future + Call - Put)</h3>
     <canvas id="trendChart" height="115"></canvas>
   </div>
 </div>
@@ -136,7 +136,7 @@ async function loadJson(){
       const last = hist[hist.length-1];
       latestDate = last.date || latestDate;
       fiiProScore = score(last.data,'FII') + score(last.data,'Pro');
-      document.getElementById('daysCountPill').textContent = `इतिहास: ${hist.length} दिवस`;
+      document.getElementById('daysCountPill').textContent = `History: ${hist.length} Days`;
       if(chartObj) chartObj.destroy();
       chartObj = new Chart(document.getElementById('trendChart'),{
         type:'line',
@@ -151,20 +151,21 @@ async function loadJson(){
       });
     }
   }catch(_){}
-  document.getElementById('dataDatePill').textContent = `डेटा तारीख: ${latestDate}`;
+  document.getElementById('dataDatePill').textContent = `Data Date: ${latestDate}`;
   onIndexChange();
 }
 
 function onIndexChange(){
   const idx = document.getElementById('idxSel').value;
   document.getElementById('cmpInp').value = ocData[idx].cmp;
+  document.getElementById('ocTitle').textContent = idx;
   renderAll();
 }
 
 function renderAll(){
   const idx = document.getElementById('idxSel').value;
   const exp = document.getElementById('expSel').value;
-  document.getElementById('expiryPill').textContent = `एक्स्पायरी: ${exp}`;
+  document.getElementById('expiryPill').textContent = `Expiry: ${exp}`;
   const base = ocData[idx];
   const cmp = parseFloat(document.getElementById('cmpInp').value || base.cmp);
   const vwap = document.getElementById('vwapSel').value;
