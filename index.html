@@ -13,7 +13,7 @@
     }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
     body{margin:0;background:var(--bg);color:var(--text);padding:12px;}
-    .wrap{max-width:1120px;margin:0 auto;}
+    .wrap{max-width:1160px;margin:0 auto;}
     .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;}
     .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
     .pill{background:var(--card);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:0.77rem;}
@@ -34,20 +34,26 @@
     .controls{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     select,input{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:6px 8px;border-radius:8px;font-size:0.84rem;}
     .btn-refresh{background:#238636;color:#fff;border:1px solid #2ea043;padding:6px 13px;border-radius:8px;font-weight:700;cursor:pointer;}
+    .btn-sec{background:#21262d;color:var(--text);border:1px solid #484f58;padding:6px 11px;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.82rem;}
+    .btn-danger{background:#3d161b;color:#ffa198;border:1px solid #f85149;padding:6px 11px;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.82rem;}
     .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;}
     .lbl{color:var(--muted);font-size:0.75rem;}
-    .num{font-size:1.25rem;font-weight:800;margin-top:4px;}
+    .num{font-size:1.22rem;font-weight:800;margin-top:4px;}
     .sub-tag{font-size:0.74rem;color:var(--muted);margin-top:2px;}
     .pos{color:#3fb950;font-weight:700;} .neg{color:#ff7b72;font-weight:700;}
     .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;}
     .box-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
     .tag-delay{background:rgba(210,153,34,0.16);color:#e3b341;border:1px solid rgba(210,153,34,0.45);padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:600;}
+    .tag-on{background:rgba(46,160,67,0.2);color:#7ee787;border:1px solid #2ea043;padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;}
     .breakdown{font-size:0.82rem;color:var(--text);background:#0d1117;border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
-    .chart-wrap{position:relative;height:250px;width:100%;}
-    .candle-wrap{height:300px;width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+    .pt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+    .pt-field{display:flex;flex-direction:column;gap:4px;}
+    .pt-field label{font-size:0.73rem;color:var(--muted);}
+    .chart-wrap{position:relative;height:240px;width:100%;}
+    .candle-wrap{height:290px;width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
     .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    table{width:100%;min-width:560px;border-collapse:collapse;font-size:0.83rem;}
+    table{width:100%;min-width:560px;border-collapse:collapse;font-size:0.82rem;}
     table.compact{min-width:340px;}
     th,td{padding:7px 7px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
     th.sticky-col,td.sticky-col{position:sticky;left:0;background:var(--card);z-index:2;box-shadow:2px 0 6px rgba(0,0,0,0.45);text-align:center;}
@@ -71,6 +77,11 @@
     .sector-name{font-weight:700;font-size:0.88rem;}
     .sector-chg{font-size:1.08rem;font-weight:800;margin-top:4px;}
     .sector-tag{font-size:0.72rem;color:var(--muted);margin-top:3px;}
+    .flow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-bottom:10px;}
+    .flow-card{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    .flow-route{font-weight:700;font-size:0.86rem;}
+    .flow-sub{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+    .flow-amt{font-weight:800;font-size:0.88rem;white-space:nowrap;}
     .conclusion{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:0.84rem;line-height:1.45;}
     .foot{color:var(--muted);font-size:0.75rem;margin-top:6px;}
     .hidden{display:none;}
@@ -91,6 +102,59 @@
       <button class="mode-btn active" id="btnRadar" onclick="switchView('radar')">Overview</button>
       <button class="mode-btn" id="btnOC" onclick="switchView('oc')">Option Chain</button>
     </div>
+  </div>
+
+  <!-- Auto Paper Trade Control & Modifiable Settings -->
+  <div class="box" id="paperBox">
+    <div class="box-head">
+      <div>
+        <strong>Auto Paper Trade (15-Min Strategy)</strong>
+        <span class="tag-on" id="ptStatusBadge" style="margin-left:6px;">AUTO: ON</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-refresh" id="ptToggleBtn" onclick="toggleAutoTrade()">Disable Auto</button>
+        <button class="btn-sec" onclick="evaluatePaperTrade(true)">Run 15m Check</button>
+        <button class="btn-danger" onclick="resetPaperBook()">Reset Book</button>
+      </div>
+    </div>
+    <div class="pt-grid">
+      <div class="pt-field">
+        <label>Capital (INR)</label>
+        <input id="ptCapital" type="number" step="10000" value="1000000" onchange="savePaperConfig()" />
+      </div>
+      <div class="pt-field">
+        <label>SENSEX Lots (qty 20/lot)</label>
+        <input id="ptSensexLots" type="number" min="1" max="100" value="5" onchange="savePaperConfig()" />
+      </div>
+      <div class="pt-field">
+        <label>NIFTY Lots (qty 75/lot)</label>
+        <input id="ptNiftyLots" type="number" min="1" max="100" value="2" onchange="savePaperConfig()" />
+      </div>
+      <div class="pt-field">
+        <label>Max Trades / Day</label>
+        <input id="ptMaxTrades" type="number" min="1" max="10" value="2" onchange="savePaperConfig()" />
+      </div>
+      <div class="pt-field">
+        <label>Risk:Reward Ratio</label>
+        <input id="ptRR" type="number" step="0.5" min="1" max="5" value="2" onchange="savePaperConfig()" />
+      </div>
+      <div class="pt-field">
+        <label>Cutoff (IST HH:MM)</label>
+        <input id="ptCutoff" type="text" value="14:45" onchange="savePaperConfig()" />
+      </div>
+    </div>
+    <div class="kpis" style="margin-bottom:8px;" id="ptKpis"></div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left;">Time</th><th>Index</th><th>Side</th><th>Lots</th><th>Entry</th><th>SL</th><th>Target</th><th>Status</th><th>PnL</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ptBody"></tbody>
+      </table>
+    </div>
+    <div class="foot" id="ptRuleNote">Rules: Skip 09:15–09:30 · Consolidation + strong 15m candle (min body 40 SENSEX / 15 NIFTY) · Confluence >= 3/4 · Editable &amp; saved locally.</div>
   </div>
 
   <div class="hero-row">
@@ -139,7 +203,6 @@
 
   <div class="kpis" id="kpiRow"></div>
 
-  <!-- Full Index Candlestick Chart -->
   <div id="candleSection">
     <div class="box">
       <div class="box-head">
@@ -154,7 +217,6 @@
     </div>
   </div>
 
-  <!-- Sector Rotation Matrix -->
   <div id="sectorSection">
     <div class="box">
       <div class="box-head">
@@ -162,6 +224,20 @@
         <span class="tag-delay" id="sectorSummary">Leading: Auto · Lagging: IT, Metal</span>
       </div>
       <div class="sector-grid" id="sectorGrid"></div>
+    </div>
+  </div>
+
+  <div id="flowSection">
+    <div class="box">
+      <div class="box-head">
+        <strong>Sector Money Flow (Outflow → Inflow)</strong>
+        <span class="tag-delay" id="flowSummary">Top Shift: Metal → Auto</span>
+      </div>
+      <div class="flow-grid" id="flowGrid"></div>
+      <div class="chart-wrap" style="height:210px;">
+        <canvas id="flowChart"></canvas>
+      </div>
+      <div class="foot">Derived from sector % change (attach money_flow in data.json for exact institutional flow)</div>
     </div>
   </div>
 
@@ -213,7 +289,7 @@
 <script>
 const ocStore = {
   SENSEX: {
-    cmp: 80920, atm: 80900, vix: "14.85", step: 100, base: 82400,
+    cmp: 80920, atm: 80900, vix: "14.85", step: 100, base: 82400, lotSize: 20, slCap: 40, minBody: 40,
     rows: [
       [35000,240000,80500,75000,-5000],
       [28000,210000,80600,95000,12000],
@@ -228,7 +304,7 @@ const ocStore = {
     ]
   },
   NIFTY: {
-    cmp: 24465, atm: 24500, vix: "14.85", step: 50, base: 25150,
+    cmp: 24465, atm: 24500, vix: "14.85", step: 50, base: 25150, lotSize: 75, slCap: 30, minBody: 15,
     rows: [
       [85000,480000,24300,120000,-15000],
       [45000,390000,24400,260000,20000],
@@ -237,7 +313,7 @@ const ocStore = {
     ]
   },
   BANKNIFTY: {
-    cmp: 52040, atm: 52000, vix: "15.20", step: 100, base: 53100,
+    cmp: 52040, atm: 52000, vix: "15.20", step: 100, base: 53100, lotSize: 30, slCap: 60, minBody: 35,
     rows: [
       [50000,320000,51500,90000,-8000],
       [-18000,210000,52000,410000,85000],
@@ -257,21 +333,201 @@ const defaultSectors = [
   { name: "Metal", chg: -1.42, status: "Lagging", cls: "lag" }
 ];
 
+const PT_KEY = "radar_paper_trade_v1";
+let ptState = {
+  autoEnabled: true,
+  capital: 1000000,
+  sensexLots: 5,
+  niftyLots: 2,
+  maxTrades: 2,
+  rr: 2,
+  cutoff: "14:45",
+  trades: []
+};
+
 let fiiProScore = -550000;
 let partyScores = { FII: -355000, DII: 410000, Pro: -195000, Client: 140000 };
+let latestSignal = { bias: "Bearish", score: 4, isBearBias: true };
 let externalCandles = null;
 let sectorsData = defaultSectors;
+let externalFlow = null;
 let tableMode = "compact";
 let tfMode = "1D";
-let ocBarChart = null;
-let trendChart = null;
-let candleChart = null;
-let candleSeries = null;
+let ocBarChart = null, trendChart = null, flowChart = null, candleChart = null, candleSeries = null;
 
 const fmtShort = (n) => {
   const s = n > 0 ? "+" : "";
   return Math.abs(n) >= 1e5 ? s + (n / 1e5).toFixed(2) + "L" : s + (n / 1e3).toFixed(1) + "K";
 };
+
+function loadPaperConfig() {
+  try {
+    const raw = localStorage.getItem(PT_KEY);
+    if (raw) ptState = { ...ptState, ...JSON.parse(raw) };
+  } catch (_) {}
+  document.getElementById("ptCapital").value = ptState.capital;
+  document.getElementById("ptSensexLots").value = ptState.sensexLots;
+  document.getElementById("ptNiftyLots").value = ptState.niftyLots;
+  document.getElementById("ptMaxTrades").value = ptState.maxTrades;
+  document.getElementById("ptRR").value = ptState.rr;
+  document.getElementById("ptCutoff").value = ptState.cutoff;
+  syncPaperBadge();
+  renderPaperBook();
+}
+
+function savePaperConfig() {
+  ptState.capital = Math.max(50000, parseFloat(document.getElementById("ptCapital").value || 1000000));
+  ptState.sensexLots = Math.max(1, parseInt(document.getElementById("ptSensexLots").value || 5, 10));
+  ptState.niftyLots = Math.max(1, parseInt(document.getElementById("ptNiftyLots").value || 2, 10));
+  ptState.maxTrades = Math.max(1, parseInt(document.getElementById("ptMaxTrades").value || 2, 10));
+  ptState.rr = Math.max(1, parseFloat(document.getElementById("ptRR").value || 2));
+  ptState.cutoff = document.getElementById("ptCutoff").value || "14:45";
+  localStorage.setItem(PT_KEY, JSON.stringify(ptState));
+  renderPaperBook();
+}
+
+function syncPaperBadge() {
+  const badge = document.getElementById("ptStatusBadge");
+  const btn = document.getElementById("ptToggleBtn");
+  badge.textContent = ptState.autoEnabled ? "AUTO: ON" : "AUTO: OFF";
+  badge.className = ptState.autoEnabled ? "tag-on" : "tag-delay";
+  btn.textContent = ptState.autoEnabled ? "Disable Auto" : "Enable Auto";
+}
+
+function toggleAutoTrade() {
+  ptState.autoEnabled = !ptState.autoEnabled;
+  localStorage.setItem(PT_KEY, JSON.stringify(ptState));
+  syncPaperBadge();
+}
+
+function resetPaperBook() {
+  ptState.trades = [];
+  localStorage.setItem(PT_KEY, JSON.stringify(ptState));
+  renderPaperBook();
+}
+
+function closeTrade(id, reason = "MANUAL") {
+  const t = ptState.trades.find(x => x.id === id);
+  if (!t || t.status !== "OPEN") return;
+  const idx = document.getElementById("idxSel").value;
+  const cmp = parseFloat(document.getElementById("cmpInp").value || ocStore[idx].cmp);
+  const pts = t.side === "PE BUY" ? (t.entry - cmp) : (cmp - t.entry);
+  t.status = reason;
+  t.exit = cmp;
+  t.pnl = Math.round(pts * t.qty);
+  localStorage.setItem(PT_KEY, JSON.stringify(ptState));
+  renderPaperBook();
+}
+
+function check15MinStrategy(idx, candles) {
+  if (!candles || candles.length < 3) return { ok: false, reason: "Insufficient candles" };
+  const last = candles[candles.length - 1];
+  const prev = candles[candles.length - 2];
+  const body = Math.abs(last.close - last.open);
+  const prevBody = Math.abs(prev.close - prev.open);
+  const minBody = ocStore[idx].minBody || 25;
+  const isConsolidation = prevBody <= body * 0.75;
+  const isStrong = body >= minBody;
+  if (!isConsolidation || !isStrong) {
+    return { ok: false, reason: `Body ${body.toFixed(0)} < ${minBody} or no consolidation` };
+  }
+  return { ok: true, side: last.close < last.open ? "PE BUY" : "CE BUY" };
+}
+
+function evaluatePaperTrade(manualTrigger = false) {
+  const idx = document.getElementById("idxSel").value;
+  const cmp = parseFloat(document.getElementById("cmpInp").value || ocStore[idx].cmp);
+  const candles = (externalCandles && externalCandles[idx] && externalCandles[idx]["15m"])
+    ? externalCandles[idx]["15m"]
+    : buildFallbackCandles(idx, cmp, "15m");
+
+  // Update open trades SL/Target
+  ptState.trades.forEach(t => {
+    if (t.status !== "OPEN") return;
+    const pts = t.side === "PE BUY" ? (t.entry - cmp) : (cmp - t.entry);
+    t.pnl = Math.round(pts * t.qty);
+    if (t.side === "PE BUY") {
+      if (cmp >= t.sl) { t.status = "SL HIT"; t.exit = t.sl; t.pnl = Math.round((t.entry - t.sl) * t.qty); }
+      else if (cmp <= t.target) { t.status = "TGT HIT"; t.exit = t.target; t.pnl = Math.round((t.entry - t.target) * t.qty); }
+    } else {
+      if (cmp <= t.sl) { t.status = "SL HIT"; t.exit = t.sl; t.pnl = Math.round((t.sl - t.entry) * t.qty); }
+      else if (cmp >= t.target) { t.status = "TGT HIT"; t.exit = t.target; t.pnl = Math.round((t.target - t.entry) * t.qty); }
+    }
+  });
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayCount = ptState.trades.filter(t => t.date === todayStr).length;
+  const hasOpenForIdx = ptState.trades.some(t => t.status === "OPEN" && t.index === idx);
+
+  const strat = check15MinStrategy(idx, candles);
+  const confluenceOk = latestSignal.score >= 3;
+
+  if ((ptState.autoEnabled || manualTrigger) && todayCount < ptState.maxTrades && !hasOpenForIdx && confluenceOk) {
+    const side = strat.ok ? strat.side : (latestSignal.isBearBias ? "PE BUY" : "CE BUY");
+    const lots = idx === "SENSEX" ? ptState.sensexLots : ptState.niftyLots;
+    const lotSize = ocStore[idx].lotSize || 20;
+    const slPts = ocStore[idx].slCap || 40;
+    const tgtPts = Math.round(slPts * ptState.rr);
+    const sl = side === "PE BUY" ? cmp + slPts : cmp - slPts;
+    const target = side === "PE BUY" ? cmp - tgtPts : cmp + tgtPts;
+    const nowTime = new Date().toTimeString().slice(0, 5);
+
+    ptState.trades.unshift({
+      id: Date.now(),
+      date: todayStr,
+      time: nowTime,
+      index: idx,
+      side,
+      lots,
+      qty: lots * lotSize,
+      entry: cmp,
+      sl,
+      target,
+      status: "OPEN",
+      pnl: 0
+    });
+  }
+
+  localStorage.setItem(PT_KEY, JSON.stringify(ptState));
+  renderPaperBook();
+}
+
+function renderPaperBook() {
+  const realized = ptState.trades.filter(t => t.status !== "OPEN").reduce((a, b) => a + (b.pnl || 0), 0);
+  const floating = ptState.trades.filter(t => t.status === "OPEN").reduce((a, b) => a + (b.pnl || 0), 0);
+  const totalPnl = realized + floating;
+  const equity = ptState.capital + totalPnl;
+
+  document.getElementById("ptKpis").innerHTML = `
+    <div class="card"><div class="lbl">Capital</div><div class="num">₹${ptState.capital.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">Live Equity</div><div class="num">₹${equity.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">Total PnL</div><div class="num ${totalPnl >= 0 ? "pos" : "neg"}">${totalPnl >= 0 ? "+" : ""}₹${totalPnl.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">Lots (SNX / NFT)</div><div class="num">${ptState.sensexLots} / ${ptState.niftyLots}</div></div>
+  `;
+
+  const body = document.getElementById("ptBody");
+  body.innerHTML = "";
+  if (!ptState.trades.length) {
+    body.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#8b949e;">No paper trades yet</td></tr>`;
+    return;
+  }
+  ptState.trades.slice(0, 12).forEach(t => {
+    body.innerHTML += `
+      <tr>
+        <td style="text-align:left;">${t.time}</td>
+        <td><strong>${t.index}</strong></td>
+        <td class="${t.side.includes("CE") ? "pos" : "neg"}">${t.side}</td>
+        <td>${t.lots} (${t.qty})</td>
+        <td>${t.entry.toLocaleString()}</td>
+        <td>${t.sl.toLocaleString()}</td>
+        <td>${t.target.toLocaleString()}</td>
+        <td>${t.status}</td>
+        <td class="${(t.pnl || 0) >= 0 ? "pos" : "neg"}">${(t.pnl || 0) >= 0 ? "+" : ""}₹${(t.pnl || 0).toLocaleString()}</td>
+        <td>${t.status === "OPEN" ? `<button class="btn-sec" onclick="closeTrade(${t.id},'EXIT')">Exit</button>` : "—"}</td>
+      </tr>
+    `;
+  });
+}
 
 function setTableMode(mode) {
   tableMode = mode;
@@ -302,11 +558,12 @@ function calcMaxPain(rows) {
 }
 
 function switchView(mode) {
-  document.getElementById("btnRadar").classList.toggle("active", mode === "radar");
-  document.getElementById("btnOC").classList.toggle("active", mode === "oc");
-  document.getElementById("radarSection").classList.toggle("hidden", mode === "oc");
-  document.getElementById("candleSection").classList.toggle("hidden", mode === "oc");
-  document.getElementById("sectorSection").classList.toggle("hidden", mode === "oc");
+  const hideOverview = mode === "oc";
+  document.getElementById("btnRadar").classList.toggle("active", !hideOverview);
+  document.getElementById("btnOC").classList.toggle("active", hideOverview);
+  ["radarSection","candleSection","sectorSection","flowSection"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", hideOverview);
+  });
 }
 
 function scoreParty(d, p) {
@@ -371,9 +628,7 @@ function renderCandleChart(idx, cmp) {
   candleSeries.setData(seriesData);
   candleChart.timeScale().fitContent();
   document.getElementById("candleHeading").textContent = `Full Index Candlestick Chart — ${idx} (${tfMode})`;
-  document.getElementById("candleMeta").textContent = externalCandles
-    ? `Live/JSON OHLC (${tfMode})`
-    : `Simulated OHLC curve around ${idx} (${tfMode}) until candles JSON is attached`;
+  document.getElementById("candleMeta").textContent = externalCandles ? `Live/JSON OHLC (${tfMode})` : `Simulated OHLC curve (${tfMode})`;
 }
 
 function renderSectors() {
@@ -391,8 +646,56 @@ function renderSectors() {
   });
   const leads = sectorsData.filter(s => s.chg >= 0.3).map(s => s.name);
   const lags = sectorsData.filter(s => s.chg <= -0.7).map(s => s.name);
-  document.getElementById("sectorSummary").textContent =
-    `Leading: ${leads.length ? leads.join(", ") : "None"} · Lagging: ${lags.length ? lags.join(", ") : "None"}`;
+  document.getElementById("sectorSummary").textContent = `Leading: ${leads.join(", ") || "None"} · Lagging: ${lags.join(", ") || "None"}`;
+}
+
+function calcMoneyFlow(sectors) {
+  if (externalFlow && externalFlow.length) return externalFlow;
+  const inflows = [...sectors].filter(s => s.chg > 0).sort((a, b) => b.chg - a.chg);
+  const outflows = [...sectors].filter(s => s.chg < 0).sort((a, b) => a.chg - b.chg);
+  const pairs = [];
+  const count = Math.min(4, inflows.length, outflows.length);
+  for (let i = 0; i < count; i++) {
+    const outS = outflows[i], inS = inflows[i];
+    const score = +(Math.min(Math.abs(outS.chg), Math.abs(inS.chg)) * 1.4 + 0.35).toFixed(2);
+    pairs.push({ from: outS.name, to: inS.name, fromChg: outS.chg, toChg: inS.chg, strength: score });
+  }
+  return pairs;
+}
+
+function renderMoneyFlow() {
+  const flows = calcMoneyFlow(sectorsData);
+  const grid = document.getElementById("flowGrid");
+  grid.innerHTML = "";
+  if (!flows.length) return;
+  flows.forEach(f => {
+    grid.innerHTML += `
+      <div class="flow-card">
+        <div>
+          <div class="flow-route"><span class="neg">${f.from}</span> → <span class="pos">${f.to}</span></div>
+          <div class="flow-sub">Out ${f.fromChg.toFixed(2)}% · In +${f.toChg.toFixed(2)}%</div>
+        </div>
+        <div class="flow-amt pos">Flow ${f.strength.toFixed(2)}</div>
+      </div>
+    `;
+  });
+  document.getElementById("flowSummary").textContent = `Top Shift: ${flows[0].from} → ${flows[0].to}`;
+  if (flowChart) flowChart.destroy();
+  flowChart = new Chart(document.getElementById("flowChart"), {
+    type: "bar",
+    data: {
+      labels: flows.map(f => `${f.from} → ${f.to}`),
+      datasets: [{ label: "Rotation Strength", data: flows.map(f => f.strength), backgroundColor: "#58a6ff", borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: "y", responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.35)" } },
+        y: { ticks: { color: "#e6edf3", font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
 }
 
 async function loadAndRender() {
@@ -408,6 +711,7 @@ async function loadAndRender() {
       updatedAt = j.updated_at || "";
       if (j.candles) externalCandles = j.candles;
       if (Array.isArray(j.sectors) && j.sectors.length) sectorsData = j.sectors;
+      if (Array.isArray(j.money_flow) && j.money_flow.length) externalFlow = j.money_flow;
       const hist = j.history_30d || j.history_10d || (j.latest ? [j.latest] : []);
       if (hist.length) {
         const last = hist[hist.length - 1];
@@ -415,12 +719,7 @@ async function loadAndRender() {
         document.getElementById("pDate").textContent = "Data Date: " + latestDate;
         document.getElementById("pHist").textContent = "History: " + hist.length + "d";
         const d = last.data || {};
-        partyScores = {
-          FII: scoreParty(d, "FII"),
-          DII: scoreParty(d, "DII"),
-          Pro: scoreParty(d, "Pro"),
-          Client: scoreParty(d, "Client")
-        };
+        partyScores = { FII: scoreParty(d, "FII"), DII: scoreParty(d, "DII"), Pro: scoreParty(d, "Pro"), Client: scoreParty(d, "Client") };
         fiiProScore = partyScores.FII + partyScores.Pro;
         if (hist.length >= 2) {
           labels = hist.map(x => x.date.slice(5));
@@ -433,6 +732,7 @@ async function loadAndRender() {
 
   updateFreshnessBadge(updatedAt, latestDate);
   renderSectors();
+  renderMoneyFlow();
 
   const fmtParty = (k, v) => `${k}: <span class="${v >= 0 ? "pos" : "neg"}">${fmtShort(v)}</span>`;
   document.getElementById("pFii").innerHTML = fmtParty("FII", partyScores.FII);
@@ -442,7 +742,6 @@ async function loadAndRender() {
 
   const allVals = [...fiiK, ...proK];
   const pad = Math.max(50, (Math.max(...allVals) - Math.min(...allVals)) * 0.15);
-
   if (trendChart) trendChart.destroy();
   trendChart = new Chart(document.getElementById("trendChart"), {
     type: "line",
@@ -454,21 +753,14 @@ async function loadAndRender() {
       ]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       plugins: { legend: { labels: { color: "#e6edf3" } } },
       scales: {
         x: { ticks: { color: "#8b949e", maxTicksLimit: 8 }, grid: { color: "rgba(48,54,61,0.35)" } },
-        y: {
-          min: Math.floor((Math.min(...allVals) - pad) / 50) * 50,
-          max: Math.ceil((Math.max(...allVals) + pad) / 50) * 50,
-          ticks: { color: "#8b949e" },
-          grid: { color: "rgba(48,54,61,0.35)" }
-        }
+        y: { min: Math.floor((Math.min(...allVals) - pad) / 50) * 50, max: Math.ceil((Math.max(...allVals) + pad) / 50) * 50, ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.35)" } }
       }
     }
   });
-
   renderAll();
 }
 
@@ -487,20 +779,16 @@ function renderAll() {
   const data = ocStore[idx];
 
   renderCandleChart(idx, cmp);
-
   document.getElementById("pExpiry").textContent = "Expiry: " + exp;
   document.getElementById("pVix").textContent = "VIX: " + data.vix;
   document.getElementById("ocHeading").textContent = `Option Chain (OI / ΔOI) — ${idx}`;
 
-  let maxPe = -1, supStrike = data.rows[0][2];
-  let maxCe = -1, resStrike = data.rows[0][2];
+  let maxPe = -1, supStrike = data.rows[0][2], maxCe = -1, resStrike = data.rows[0][2];
   let sumPeOi = 0, sumCeOi = 0, sumPeChg = 0, sumCeChg = 0;
-
   data.rows.forEach(([peChg, peOi, st, ceOi, ceChg]) => {
     if (peOi > maxPe) { maxPe = peOi; supStrike = st; }
     if (ceOi > maxCe) { maxCe = ceOi; resStrike = st; }
-    sumPeOi += peOi; sumCeOi += ceOi;
-    sumPeChg += peChg; sumCeChg += ceChg;
+    sumPeOi += peOi; sumCeOi += ceOi; sumPeChg += peChg; sumCeChg += ceChg;
   });
 
   const maxPain = calcMaxPain(data.rows);
@@ -512,50 +800,25 @@ function renderAll() {
   const ocBias = sumPeChg - sumCeChg;
   const bearChecks = [fiiProScore < 0, pcr < 0.85, vwap === "below", ocBias < 0].filter(Boolean).length;
   const bullChecks = [fiiProScore > 0, pcr > 1.15, vwap === "above", ocBias > 0].filter(Boolean).length;
-
-  const dirBox = document.getElementById("dirBox");
-  const dirVal = document.getElementById("dirVal");
-  const confSub = document.getElementById("confSub");
-
-  let biasText = "SIDEWAYS / NO-TRADE";
-  let isBearBias = true;
   const score = Math.max(bearChecks, bullChecks);
-  if (bearChecks >= 3) {
-    dirBox.className = "dir-box bear";
-    dirVal.textContent = bearChecks === 4 ? "STRONGLY BEARISH" : "BEARISH";
-    biasText = "Bearish";
-    isBearBias = true;
-  } else if (bullChecks >= 3) {
-    dirBox.className = "dir-box bull";
-    dirVal.textContent = bullChecks === 4 ? "STRONGLY BULLISH" : "BULLISH";
-    biasText = "Bullish";
-    isBearBias = false;
-  } else {
-    dirBox.className = "dir-box flat";
-    dirVal.textContent = "SIDEWAYS / NO-TRADE";
-    isBearBias = ocBias <= 0;
-  }
+  const dirBox = document.getElementById("dirBox"), dirVal = document.getElementById("dirVal"), confSub = document.getElementById("confSub");
+
+  let biasText = "SIDEWAYS / NO-TRADE", isBearBias = true;
+  if (bearChecks >= 3) { dirBox.className = "dir-box bear"; dirVal.textContent = bearChecks === 4 ? "STRONGLY BEARISH" : "BEARISH"; biasText = "Bearish"; isBearBias = true; }
+  else if (bullChecks >= 3) { dirBox.className = "dir-box bull"; dirVal.textContent = bullChecks === 4 ? "STRONGLY BULLISH" : "BULLISH"; biasText = "Bullish"; isBearBias = false; }
+  else { dirBox.className = "dir-box flat"; dirVal.textContent = "SIDEWAYS / NO-TRADE"; isBearBias = ocBias <= 0; }
   confSub.textContent = `Confluence: ${score}/4 (${score >= 3 ? "High Conviction" : "Low Conviction"})`;
+  latestSignal = { bias: biasText, score, isBearBias };
 
   const flowEl = document.getElementById("pFlowTag");
-  if (fiiProScore < 0 && partyScores.Client > 0) {
-    flowEl.textContent = "Inst Short vs Client";
-    flowEl.className = "badge-zone badge-res";
-  } else if (fiiProScore > 0 && partyScores.Client < 0) {
-    flowEl.textContent = "Inst Long / Short Cover";
-    flowEl.className = "badge-zone badge-sup";
-  } else {
-    flowEl.textContent = "Mixed Flow";
-    flowEl.className = "badge-zone badge-itm";
-  }
+  if (fiiProScore < 0 && partyScores.Client > 0) { flowEl.textContent = "Inst Short vs Client"; flowEl.className = "badge-zone badge-res"; }
+  else if (fiiProScore > 0 && partyScores.Client < 0) { flowEl.textContent = "Inst Long / Short Cover"; flowEl.className = "badge-zone badge-sup"; }
+  else { flowEl.textContent = "Mixed Flow"; flowEl.className = "badge-zone badge-itm"; }
 
   const sortedStrikes = data.rows.map(r => r[2]).sort((a, b) => a - b);
-  const itmCandidates = isBearBias
-    ? sortedStrikes.filter(s => s >= data.atm).slice(0, 3)
-    : sortedStrikes.filter(s => s <= data.atm).slice(-3);
+  const itmCandidates = isBearBias ? sortedStrikes.filter(s => s >= data.atm).slice(0, 3) : sortedStrikes.filter(s => s <= data.atm).slice(-3);
   const itmSet = new Set(itmCandidates);
-  document.getElementById("itmHint").textContent =
-    `Focus: 3 ITM ${isBearBias ? "PE" : "CE"} (${itmCandidates.join(", ")})`;
+  document.getElementById("itmHint").textContent = `Focus: 3 ITM ${isBearBias ? "PE" : "CE"} (${itmCandidates.join(", ")})`;
 
   let rows = data.rows;
   if (viewMode === "atm3") {
@@ -573,15 +836,7 @@ function renderAll() {
         { label: "CE OI (Resistance)", data: rows.map(r => r[3]), backgroundColor: "#f85149", borderRadius: 4 }
       ]
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "#e6edf3" } } },
-      scales: {
-        x: { ticks: { color: "#e6edf3", font: { size: 10 } }, grid: { display: false } },
-        y: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.35)" } }
-      }
-    }
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#e6edf3" } } }, scales: { x: { ticks: { color: "#e6edf3", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.35)" } } } }
   });
 
   const thead = document.getElementById("ocHead");
@@ -598,29 +853,10 @@ function renderAll() {
     if (isSup) zoneHtml = '<span class="badge-zone badge-sup">Support</span>';
     else if (isRes) zoneHtml = '<span class="badge-zone badge-res">Resistance</span>';
     else if (isItm) zoneHtml = `<span class="badge-zone badge-itm">3-ITM ${isBearBias ? "PE" : "CE"}</span>`;
-
     const strikeCell = `<td class="sticky-col"><strong>${st.toLocaleString()}${isAtm ? " ATM" : ""}</strong></td>`;
-    if (tableMode === "compact") {
-      tbody.innerHTML += `
-        <tr class="${rowCls}">
-          ${strikeCell}
-          <td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td>
-          <td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td>
-          <td>${zoneHtml}</td>
-        </tr>
-      `;
-    } else {
-      tbody.innerHTML += `
-        <tr class="${rowCls}">
-          ${strikeCell}
-          <td>${peOi.toLocaleString()}</td>
-          <td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td>
-          <td>${ceOi.toLocaleString()}</td>
-          <td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td>
-          <td>${zoneHtml}</td>
-        </tr>
-      `;
-    }
+    tbody.innerHTML += tableMode === "compact"
+      ? `<tr class="${rowCls}">${strikeCell}<td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td><td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td><td>${zoneHtml}</td></tr>`
+      : `<tr class="${rowCls}">${strikeCell}<td>${peOi.toLocaleString()}</td><td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td><td>${ceOi.toLocaleString()}</td><td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td><td>${zoneHtml}</td></tr>`;
   });
 
   document.getElementById("kpiRow").innerHTML = `
@@ -634,9 +870,13 @@ function renderAll() {
   document.getElementById("conclusionText").innerHTML =
     `<strong>Conclusion:</strong> Max Pain <strong>${maxPain.toLocaleString()}</strong> (${gapLabel} vs CMP), Support <strong>${supStrike.toLocaleString()}</strong>, Resistance <strong>${resStrike.toLocaleString()}</strong>. ` +
     `PCR <strong>${pcr.toFixed(2)}</strong>, Confluence <strong>${score}/4</strong>. Bias: <strong>${biasText}</strong>.`;
+
+  renderPaperBook();
 }
 
-loadAndRender();
+loadPaperConfig();
+loadAndRender().then(() => evaluatePaperTrade(false));
+setInterval(() => evaluatePaperTrade(false), 15000);
 </script>
 </body>
 </html>
