@@ -1,0 +1,85 @@
+{
+  "updated_at": "2026-12-28 18:19 IST",
+  "latest": {
+    "date": "2026-12-24",
+    "source_url": "https://archives.nseindia.com/content/nsccl/fao_participant_oi_24122026.csv",
+    "data": {
+      "Client": {
+        "Future_Index_Net": 121881,
+        "Option_Call_Net": 210128,
+        "Option_Put_Net": -646603,
+        "Future_Stock_Net": 3141637
+      },
+      "DII": {
+        "Future_Index_Net": 13542,
+        "Option_Call_Net": 6497,
+        "Option_Put_Net": 46296,
+        "Future_Stock_Net": -4202148
+      },
+      "FII": {
+        "Future_Index_Net": -111257,
+        "Option_Call_Net": -213544,
+        "Option_Put_Net": 381409,
+        "Future_Stock_Net": 720367
+      },
+      "Pro": {
+        "Future_Index_Net": -24166,
+        "Option_Call_Net": -3081,
+        "Option_Put_Net": 218898,
+        "Future_Stock_Net": 340144
+      }
+    }
+  },
+  "previous": {
+    "date": "2026-12-23",
+    "source_url": "https://archives.nseindia.com/content/nsccl/fao_participant_oi_23122026.csv",
+    "data": {
+      "Client": {
+        "Future_Index_Net": 119389,
+        "Option_Call_Net": 131333,
+        "Option_Put_Net": -443359,
+        "Future_Stock_Net": 3126429
+      },
+      "DII": {
+        "Future_Index_Net": 7324,
+        "Option_Call_Net": 6347,
+        "Option_Put_Net": 47986,
+        "Future_Stock_Net": -4207633
+      },
+      "FII": {
+        "Future_Index_Net": -106586,
+        "Option_Call_Net": -169010,
+        "Option_Put_Net": 327436,
+        "Future_Stock_Net": 744453
+      },
+      "Pro": {
+        "Future_Index_Net": -20127,
+        "Option_Call_Net": 31330,
+        "Option_Put_Net": 67937,
+        "Future_Stock_Net": 336751
+      }
+    }
+  },
+  "change": {
+    "FII": {
+      "Future_Index_Chg": -4671,
+      "Option_Call_Chg": -44534,
+      "Option_Put_Chg": 53973
+    },
+    "Pro": {
+      "Future_Index_Chg": -4039,
+      "Option_Call_Chg": -34411,
+      "Option_Put_Chg": 150961
+    },
+    "Client": {
+      "Future_Index_Chg": 2492,
+      "Option_Call_Chg": 78795,
+      "Option_Put_Chg": -203244
+    },
+    "DII": {
+      "Future_Index_Chg": 6218,
+      "Option_Call_Chg": 150,
+      "Option_Put_Chg": -1690
+    }
+  }
+}
