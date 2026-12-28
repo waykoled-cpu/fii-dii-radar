@@ -3,178 +3,199 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FII / DII Big Player Radar</title>
+  <title>FII/DII + Option Chain Radar</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #2ea043;
-      --red: #f85149;
-      --blue: #58a6ff;
+      --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3;
+      --muted:#8b949e; --green:#2ea043; --red:#f85149; --blue:#58a6ff;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    h1 { font-size: 1.35rem; margin: 0; }
-    .badge { background: #1f2937; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .label { font-size: 0.82rem; color: var(--muted); }
-    .val { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
-    .sub { font-size: 0.82rem; margin-top: 4px; }
-    .pos { color: #3fb950; }
-    .neg { color: #ff7b72; }
-    .signal { border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid var(--border); background: #112218; }
-    .signal.bear { background: #261417; }
-    .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    th:first-child, td:first-child { text-align: left; }
-    .note { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 12px; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
+    body{margin:0;background:var(--bg);color:var(--text);padding:14px;}
+    .wrap{max-width:1080px;margin:0 auto;}
+    .dir-banner{border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:2px solid;}
+    .dir-banner.bull{background:#0f2918;border-color:#2ea043;color:#7ee787;}
+    .dir-banner.bear{background:#2d1115;border-color:#f85149;color:#ffa198;}
+    .dir-label{font-size:1.5rem;font-weight:800;letter-spacing:0.5px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
+    .muted{color:var(--muted);font-size:0.82rem;}
+    .big{font-size:1.35rem;font-weight:700;margin-top:4px;}
+    .pos{color:#3fb950;font-weight:700;} .neg{color:#ff7b72;font-weight:700;}
+    .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+    select,input,button{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:7px 10px;border-radius:8px;}
+    button{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer;}
+    table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:right;}
+    th:first-child,td:first-child{text-align:left;}
+    tr.cmp-row{background:rgba(88,166,255,0.12);}
+    tr.sup-row{background:rgba(46,160,67,0.12);}
+    tr.res-row{background:rgba(248,81,73,0.12);}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <h1>📊 FII / DII Big Player Radar</h1>
-      <div class="badge" id="meta">लोड होत आहे...</div>
+<div class="wrap">
+  <div class="dir-banner bull" id="dirBanner">
+    <div>
+      <div class="muted" style="color:inherit;opacity:0.85;">एकूण दिशा (FII/DII + Option Chain + Price Action)</div>
+      <div class="dir-label" id="dirLabel">BULLISH</div>
     </div>
+    <div id="dirReason" style="font-size:0.9rem;">डेटा लोड होत आहे...</div>
+  </div>
 
-    <div class="signal" id="signalBox">
-      <strong id="signalTitle">कल तपासत आहे...</strong>
-      <div id="signalText" style="margin-top:4px; color:var(--muted);"></div>
-    </div>
+  <div class="controls">
+    <select id="idxSel" onchange="renderAll()">
+      <option value="NIFTY">NIFTY</option>
+      <option value="BANKNIFTY">BANKNIFTY</option>
+      <option value="SENSEX">SENSEX</option>
+    </select>
+    <label class="muted">CMP: <input id="cmpInp" type="number" step="1" onchange="renderAll()" style="width:100px;" /></label>
+    <label class="muted">VWAP:
+      <select id="vwapSel" onchange="renderAll()">
+        <option value="above">Above VWAP</option>
+        <option value="below">Below VWAP</option>
+      </select>
+    </label>
+    <button onclick="renderAll()">रिफ्रेश करा</button>
+  </div>
 
-    <div class="grid" id="cards"></div>
+  <div class="grid" id="kpiCards"></div>
 
-    <div class="chart-box">
-      <canvas id="oiChart" height="130"></canvas>
-    </div>
-
-    <div class="card" style="overflow-x:auto;">
+  <div class="box">
+    <h3 style="margin:0 0 8px 0;">ऑप्शन चेन (OI / ΔOI)</h3>
+    <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th>घटक</th>
-            <th>Index Future Net</th>
-            <th>Call Net</th>
-            <th>Put Net</th>
-            <th>1-Day Call Δ</th>
+            <th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>स्थिती</th>
           </tr>
         </thead>
-        <tbody id="tableBody"></tbody>
+        <tbody id="ocBody"></tbody>
       </table>
     </div>
-
-    <div class="note">डेटा स्रोत: NSE Participant OI (`data.json`) • ०-खर्च GitHub Pages डॅशबोर्ड</div>
   </div>
 
-  <script>
-    const fmt = (n) => {
-      if (n === undefined || n === null) return "-";
-      const sign = n > 0 ? "+" : "";
-      if (Math.abs(n) >= 100000) return sign + (n / 100000).toFixed(2) + "L";
-      if (Math.abs(n) >= 1000) return sign + (n / 1000).toFixed(1) + "K";
-      return sign + n;
-    };
-    const cls = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "");
+  <div class="box">
+    <h3 style="margin:0 0 8px 0;">१० दिवसांचा Position ट्रेंड (Future + Call - Put)</h3>
+    <canvas id="trendChart" height="115"></canvas>
+  </div>
+</div>
 
-    async function loadData() {
-      try {
-        const res = await fetch("data.json?t=" + Date.now());
-        if (!res.ok) throw new Error("data.json सापडली नाही");
-        const d = await res.json();
+<script>
+const ocData = {
+  NIFTY: {
+    cmp: 24465,
+    rows: [
+      [85000, 480000, 24300, 120000, -15000],
+      [45000, 390000, 24400, 260000, 20000],
+      [-25000, 310000, 24500, 590000, 140000],
+      [-40000, 160000, 24600, 740000, 190000]
+    ]
+  },
+  BANKNIFTY: {
+    cmp: 52040,
+    rows: [
+      [50000, 320000, 51500, 90000, -8000],
+      [-18000, 210000, 52000, 410000, 85000],
+      [-32000, 95000, 52500, 530000, 120000]
+    ]
+  },
+  SENSEX: {
+    cmp: 80920,
+    rows: [
+      [35000, 240000, 80500, 75000, -5000],
+      [-12000, 140000, 81000, 330000, 72000],
+      [-20000, 70000, 81500, 460000, 98000]
+    ]
+  }
+};
 
-        const latest = d.latest || { date: "-", data: {} };
-        const chg = d.change || {};
-        document.getElementById("meta").textContent = `तारीख: ${latest.date} • अपडेट: ${d.updated_at || "-"}`;
+let fiiProScore = 0, chartObj = null;
+const score = (d, p) => { const r = (d && d[p]) || {}; return (r.Future_Index_Net||0)+(r.Option_Call_Net||0)-(r.Option_Put_Net||0); };
+const fmt = (n) => (n>0?'+':'')+(Math.abs(n)>=1e5?(n/1e5).toFixed(2)+'L':(n/1e3).toFixed(1)+'K');
 
-        const order = ["FII", "Pro", "Client", "DII"];
-        const cardsEl = document.getElementById("cards");
-        const tbody = document.getElementById("tableBody");
-        cardsEl.innerHTML = "";
-        tbody.innerHTML = "";
-
-        const futArr = [], callArr = [], putArr = [];
-
-        order.forEach((p) => {
-          const row = (latest.data && latest.data[p]) || {};
-          const c = chg[p] || {};
-          const fut = row.Future_Index_Net ?? 0;
-          const call = row.Option_Call_Net ?? 0;
-          const put = row.Option_Put_Net ?? 0;
-          const callChg = c.Option_Call_Chg ?? 0;
-
-          futArr.push(fut / 1000);
-          callArr.push(call / 1000);
-          putArr.push(put / 1000);
-
-          cardsEl.innerHTML += `
-            <div class="card">
-              <div class="label">${p} Index Future Net</div>
-              <div class="val ${cls(fut)}">${fmt(fut)}</div>
-              <div class="sub">Call: <span class="${cls(call)}">${fmt(call)}</span> | Put: <span class="${cls(put)}">${fmt(put)}</span></div>
-            </div>
-          `;
-
-          tbody.innerHTML += `
-            <tr>
-              <td><strong>${p}</strong></td>
-              <td class="${cls(fut)}">${fmt(fut)}</td>
-              <td class="${cls(call)}">${fmt(call)}</td>
-              <td class="${cls(put)}">${fmt(put)}</td>
-              <td class="${cls(callChg)}">${fmt(callChg)}</td>
-            </tr>
-          `;
-        });
-
-        const fiiFut = (latest.data?.FII?.Future_Index_Net ?? 0);
-        const fiiCallChg = (chg?.FII?.Option_Call_Chg ?? 0);
-        const sigBox = document.getElementById("signalBox");
-        const sigTitle = document.getElementById("signalTitle");
-        const sigText = document.getElementById("signalText");
-
-        if (fiiCallChg > 0 || fiiFut > -50000) {
-          sigBox.classList.remove("bear");
-          sigTitle.textContent = "🟢 संभाव्य कल: शॉर्ट कव्हरिंग / बाउन्सकडे लक्ष";
-          sigText.textContent = "FII ने कॉल शॉर्ट कमी केले किंवा फ्युचर्समध्ये आधार दिसतो आहे. उद्या सकाळी १५-मिनिटांच्या कन्फर्मेशननंतरच ट्रेड घ्या.";
-        } else {
-          sigBox.classList.add("bear");
-          sigTitle.textContent = "🔴 संभाव्य कल: सावधगिरी / मंदीचा दबाव";
-          sigText.textContent = "FII ची एकूण फ्युचर्स व ऑप्शन पोझिशन अजूनही दबावाखाली आहे. सपोर्ट तुटल्यावर घाई करू नका.";
-        }
-
-        new Chart(document.getElementById("oiChart"), {
-          type: "bar",
-          data: {
-            labels: order,
-            datasets: [
-              { label: "Future Net (K)", data: futArr, backgroundColor: "#2ea043" },
-              { label: "Call Net (K)", data: callArr, backgroundColor: "#58a6ff" },
-              { label: "Put Net (K)", data: putArr, backgroundColor: "#f85149" }
-            ]
-          },
-          options: {
-            responsive: true,
-            plugins: { legend: { labels: { color: "#e6edf3" } } },
-            scales: {
-              x: { ticks: { color: "#e6edf3" } },
-              y: { ticks: { color: "#8b949e" } }
-            }
-          }
-        });
-      } catch (e) {
-        document.getElementById("meta").textContent = "डेटा प्रतीक्षेत";
-        document.getElementById("signalTitle").textContent = "⚠️ आधी Actions मधून data.json तयार करा";
-        document.getElementById("signalText").textContent = e.message;
-      }
+async function loadJson(){
+  try{
+    const res = await fetch('data.json?t='+Date.now());
+    const j = await res.json();
+    const hist = j.history_10d || (j.latest ? [j.latest] : []);
+    if(hist.length){
+      const last = hist[hist.length-1].data || {};
+      fiiProScore = score(last,'FII') + score(last,'Pro');
+      const labels = hist.map(x=>x.date);
+      const fiiArr = hist.map(x=>score(x.data,'FII')/1e3);
+      const proArr = hist.map(x=>score(x.data,'Pro')/1e3);
+      if(chartObj) chartObj.destroy();
+      chartObj = new Chart(document.getElementById('trendChart'),{
+        type:'line',
+        data:{labels,datasets:[
+          {label:'FII (K)',data:fiiArr,borderColor:'#58a6ff',tension:0.25},
+          {label:'Pro (K)',data:proArr,borderColor:'#3fb950',tension:0.25}
+        ]},
+        options:{responsive:true,plugins:{legend:{labels:{color:'#e6edf3'}}}}
+      });
     }
-    loadData();
-  </script>
+  }catch(_){}
+  const idx = document.getElementById('idxSel').value;
+  document.getElementById('cmpInp').value = ocData[idx].cmp;
+  renderAll();
+}
+
+function renderAll(){
+  const idx = document.getElementById('idxSel').value;
+  const base = ocData[idx];
+  const cmp = parseFloat(document.getElementById('cmpInp').value || base.cmp);
+  const vwap = document.getElementById('vwapSel').value;
+
+  let supStrike = base.rows[0][2], maxPe = -1;
+  let resStrike = base.rows[0][2], maxCe = -1;
+  let sumPeChg = 0, sumCeChg = 0;
+
+  base.rows.forEach(([peChg,peOi,st,ceOi,ceChg])=>{
+    if(peOi > maxPe){ maxPe = peOi; supStrike = st; }
+    if(ceOi > maxCe){ maxCe = ceOi; resStrike = st; }
+    sumPeChg += peChg; sumCeChg += ceChg;
+  });
+
+  const tbody = document.getElementById('ocBody');
+  tbody.innerHTML = '';
+  base.rows.forEach(([peChg,peOi,st,ceOi,ceChg])=>{
+    const cls = st===supStrike ? 'sup-row' : st===resStrike ? 'res-row' : Math.abs(st-cmp)<=100 ? 'cmp-row' : '';
+    const tag = st===supStrike ? '<span class="pos">Support</span>' : st===resStrike ? '<span class="neg">Resistance</span>' : '—';
+    tbody.innerHTML += `<tr class="${cls}">
+      <td class="${peChg>=0?'pos':'neg'}">${fmt(peChg)}</td>
+      <td>${peOi.toLocaleString()}</td>
+      <td><strong>${st}</strong></td>
+      <td>${ceOi.toLocaleString()}</td>
+      <td class="${ceChg>=0?'neg':'pos'}">${fmt(ceChg)}</td>
+      <td>${tag}</td>
+    </tr>`;
+  });
+
+  const ocBias = sumPeChg - sumCeChg;
+  const isBull = (fiiProScore + ocBias > 0) && vwap === 'above';
+
+  const banner = document.getElementById('dirBanner');
+  banner.className = 'dir-banner ' + (isBull ? 'bull' : 'bear');
+  document.getElementById('dirLabel').textContent = isBull ? '🟢 BULLISH' : '🔴 BEARISH';
+  document.getElementById('dirReason').textContent = `FII+Pro: ${fmt(fiiProScore)} | OC ΔOI Bias: ${fmt(ocBias)} | VWAP: ${vwap}`;
+
+  document.getElementById('kpiCards').innerHTML = `
+    <div class="card"><div class="muted">Current Market Price (CMP)</div><div class="big">${cmp.toLocaleString()}</div></div>
+    <div class="card"><div class="muted">OI Support Strike</div><div class="big pos">${supStrike}</div></div>
+    <div class="card"><div class="muted">OI Resistance Strike</div><div class="big neg">${resStrike}</div></div>
+    <div class="card"><div class="muted">FII + Pro Score</div><div class="big ${fiiProScore>=0?'pos':'neg'}">${fmt(fiiProScore)}</div></div>
+  `;
+}
+
+document.getElementById('idxSel').addEventListener('change', ()=>{
+  const idx = document.getElementById('idxSel').value;
+  document.getElementById('cmpInp').value = ocData[idx].cmp;
+  renderAll();
+});
+
+loadJson();
+</script>
 </body>
 </html>
