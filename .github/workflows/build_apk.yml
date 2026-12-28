@@ -37,6 +37,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
+          [ -f data.json ] && cp data.json www/ || true
+          [ -f option_chain.json ] && cp option_chain.json www/ || true
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.dipak.fiidiiradar",
@@ -48,12 +50,35 @@ jobs:
             }
           }
           EOF
-          
+
       - name: Install Capacitor and sync Android
         run: |
           npm install
           npx cap add android
           npx cap sync android
+
+      - name: Apply custom app icon
+        run: |
+          if [ -f app-icon.png ]; then
+            sudo apt-get update -y && sudo apt-get install -y imagemagick >/dev/null 2>&1 || true
+            if command -v convert >/dev/null 2>&1; then
+              declare -A sizes=(
+                ["mipmap-mdpi"]=48
+                ["mipmap-hdpi"]=72
+                ["mipmap-xhdpi"]=96
+                ["mipmap-xxhdpi"]=144
+                ["mipmap-xxxhdpi"]=192
+              )
+              for dir in "${!sizes[@]}"; do
+                sz="${sizes[$dir]}"
+                out="android/app/src/main/res/$dir"
+                mkdir -p "$out"
+                convert app-icon.png -resize "${sz}x${sz}!" "$out/ic_launcher.png"
+                convert app-icon.png -resize "${sz}x${sz}!" "$out/ic_launcher_round.png"
+                convert app-icon.png -resize "${sz}x${sz}!" "$out/ic_launcher_foreground.png"
+              done
+            fi
+          fi
 
       - name: Build Debug APK
         run: |
