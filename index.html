@@ -20,29 +20,35 @@
     .mode-switch{display:inline-flex;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;}
     .mode-btn{background:transparent;border:none;color:var(--muted);padding:6px 11px;border-radius:7px;cursor:pointer;font-weight:600;font-size:0.82rem;}
     .mode-btn.active{background:#21262d;color:var(--text);border:1px solid #484f58;}
-    .hero-row{display:grid;grid-template-columns:minmax(220px,310px) 1fr;gap:10px;margin-bottom:12px;}
+    .hero-row{display:grid;grid-template-columns:minmax(230px,330px) 1fr;gap:10px;margin-bottom:12px;}
     @media (max-width:780px){.hero-row{grid-template-columns:1fr;}}
     .dir-box{border-radius:12px;padding:12px 14px;border:1.5px solid;display:flex;flex-direction:column;justify-content:center;gap:4px;}
     .dir-box.bear{background:#2b1216;border-color:#f85149;color:#ffa198;}
     .dir-box.bull{background:#0f2918;border-color:#2ea043;color:#7ee787;}
+    .dir-box.flat{background:#1f242d;border-color:#8b949e;color:#e6edf3;}
     .dir-title{font-size:0.72rem;letter-spacing:0.6px;opacity:0.85;font-weight:700;}
-    .dir-val{font-size:1.2rem;font-weight:800;}
+    .dir-val{font-size:1.15rem;font-weight:800;}
+    .dir-sub{font-size:0.8rem;opacity:0.9;}
     .controls{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     select,input{background:#0d1117;color:var(--text);border:1px solid var(--border);padding:6px 8px;border-radius:8px;font-size:0.84rem;}
     .btn-refresh{background:#238636;color:#fff;border:1px solid #2ea043;padding:6px 13px;border-radius:8px;font-weight:700;cursor:pointer;}
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px;}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:12px;}
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;}
     .lbl{color:var(--muted);font-size:0.76rem;}
-    .num{font-size:1.35rem;font-weight:800;margin-top:4px;}
+    .num{font-size:1.3rem;font-weight:800;margin-top:4px;}
     .pos{color:#3fb950;font-weight:700;} .neg{color:#ff7b72;font-weight:700;}
     .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;}
     .box-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
     .tag-delay{background:rgba(210,153,34,0.16);color:#e3b341;border:1px solid rgba(210,153,34,0.45);padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:600;}
     .chart-wrap{position:relative;height:250px;width:100%;}
     .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    table{width:100%;min-width:540px;border-collapse:collapse;font-size:0.84rem;}
-    th,td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
+    table{width:100%;min-width:560px;border-collapse:collapse;font-size:0.84rem;}
+    th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;}
     th:first-child,td:first-child{text-align:left;}
+    th.sticky-col,td.sticky-col{position:sticky;left:0;background:var(--card);z-index:2;box-shadow:2px 0 6px rgba(0,0,0,0.45);text-align:center;}
+    tr.atm-row td.sticky-col{background:#18273a;}
+    tr.sup-row td.sticky-col{background:#132a1d;}
+    tr.res-row td.sticky-col{background:#2d1619;}
     .atm-row{background:rgba(88,166,255,0.14);}
     .sup-row{background:rgba(46,160,67,0.13);}
     .res-row{background:rgba(248,81,73,0.13);}
@@ -58,10 +64,10 @@
 <div class="wrap">
   <div class="topbar">
     <div class="pills">
-      <div class="pill" id="pDate">Data Date: 2026-12-24</div>
+      <div class="pill" id="pDate">Data Date: 2026-12-28</div>
       <div class="pill" id="pExpiry">Expiry: 2026-12-31</div>
-      <div class="pill" id="pHist">History: 30 Days</div>
-      <div class="pill" id="pPcr">PCR: 0.68</div>
+      <div class="pill" id="pHist">History: 30d</div>
+      <div class="pill" id="pPcr">PCR: 0.53</div>
       <div class="pill" id="pVix">VIX: 14.85</div>
       <div class="pill warn">Delayed (~15m)</div>
     </div>
@@ -75,6 +81,7 @@
     <div class="dir-box bear" id="dirBox">
       <div class="dir-title">MARKET DIRECTION</div>
       <div class="dir-val" id="dirVal">STRONGLY BEARISH</div>
+      <div class="dir-sub" id="confSub">Confluence: 4/4 (High Conviction)</div>
     </div>
     <div class="controls">
       <select id="idxSel" onchange="onIndexChange()">
@@ -128,7 +135,10 @@
       <div class="tbl-scroll">
         <table>
           <thead>
-            <tr><th>PE ΔOI</th><th>PE OI</th><th>Strike</th><th>CE OI</th><th>CE ΔOI</th><th>Zone</th></tr>
+            <tr>
+              <th class="sticky-col">Strike</th>
+              <th>PE OI</th><th>PE ΔOI</th><th>CE OI</th><th>CE ΔOI</th><th>Zone</th>
+            </tr>
           </thead>
           <tbody id="ocBody"></tbody>
         </table>
@@ -142,7 +152,7 @@
     <div class="box">
       <div class="box-head">
         <strong>30-Day FII &amp; Pro Net Trend (Auto-Scaled)</strong>
-        <span class="lbl" id="trendNote">Normalized view</span>
+        <span class="lbl" id="trendNote">Padded Y-axis</span>
       </div>
       <div class="chart-wrap">
         <canvas id="trendChart"></canvas>
@@ -196,6 +206,19 @@ const fmtShort = (n) => {
   return Math.abs(n) >= 1e5 ? s + (n / 1e5).toFixed(2) + "L" : s + (n / 1e3).toFixed(1) + "K";
 };
 
+function calcMaxPain(rows) {
+  let bestStrike = rows[0][2], minLoss = Infinity;
+  rows.forEach(([_, __, expiryStrike]) => {
+    let loss = 0;
+    rows.forEach(([___, peOi, st, ceOi]) => {
+      if (expiryStrike > st) loss += (expiryStrike - st) * peOi;
+      if (expiryStrike < st) loss += (st - expiryStrike) * ceOi;
+    });
+    if (loss < minLoss) { minLoss = loss; bestStrike = expiryStrike; }
+  });
+  return bestStrike;
+}
+
 function switchView(mode) {
   document.getElementById("btnRadar").classList.toggle("active", mode === "radar");
   document.getElementById("btnOC").classList.toggle("active", mode === "oc");
@@ -219,7 +242,7 @@ async function loadAndRender() {
       const hist = j.history_30d || j.history_10d || (j.latest ? [j.latest] : []);
       if (hist.length) {
         const last = hist[hist.length - 1];
-        document.getElementById("pDate").textContent = "Data Date: " + (last.date || "2026-12-24");
+        document.getElementById("pDate").textContent = "Data Date: " + (last.date || "2026-12-28");
         document.getElementById("pHist").textContent = "History: " + hist.length + "d";
         fiiProScore = scoreParty(last.data, "FII") + scoreParty(last.data, "Pro");
         if (hist.length >= 2) {
@@ -230,6 +253,9 @@ async function loadAndRender() {
       }
     }
   } catch (_) {}
+
+  const allVals = [...fiiK, ...proK];
+  const pad = Math.max(50, (Math.max(...allVals) - Math.min(...allVals)) * 0.15);
 
   if (trendChart) trendChart.destroy();
   trendChart = new Chart(document.getElementById("trendChart"), {
@@ -247,7 +273,12 @@ async function loadAndRender() {
       plugins: { legend: { labels: { color: "#e6edf3" } } },
       scales: {
         x: { ticks: { color: "#8b949e", maxTicksLimit: 8 }, grid: { color: "rgba(48,54,61,0.35)" } },
-        y: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.35)" } }
+        y: {
+          min: Math.floor((Math.min(...allVals) - pad) / 50) * 50,
+          max: Math.ceil((Math.max(...allVals) + pad) / 50) * 50,
+          ticks: { color: "#8b949e" },
+          grid: { color: "rgba(48,54,61,0.35)" }
+        }
       }
     }
   });
@@ -284,6 +315,7 @@ function renderAll() {
     sumPeChg += peChg; sumCeChg += ceChg;
   });
 
+  const maxPain = calcMaxPain(data.rows);
   const pcr = sumCeOi ? (sumPeOi / sumCeOi) : 1;
   document.getElementById("pPcr").textContent = `PCR: ${pcr.toFixed(2)}`;
 
@@ -293,7 +325,6 @@ function renderAll() {
     if (atmIdx >= 0) rows = rows.slice(Math.max(0, atmIdx - 3), atmIdx + 4);
   }
 
-  // 1. Option Chain OI Bar Chart (सगळ्यात सोपा समजणारा चार्ट)
   if (ocBarChart) ocBarChart.destroy();
   ocBarChart = new Chart(document.getElementById("ocBarChart"), {
     type: "bar",
@@ -315,7 +346,6 @@ function renderAll() {
     }
   });
 
-  // 2. Compact Table
   const tbody = document.getElementById("ocBody");
   tbody.innerHTML = "";
   rows.forEach(([peChg, peOi, st, ceOi, ceChg]) => {
@@ -325,9 +355,9 @@ function renderAll() {
       : isRes ? '<span class="badge-zone badge-res">Resistance</span>' : "—";
     tbody.innerHTML += `
       <tr class="${rowCls}">
-        <td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td>
+        <td class="sticky-col"><strong>${st.toLocaleString()}${isAtm ? " ATM" : ""}</strong></td>
         <td>${peOi.toLocaleString()}</td>
-        <td><strong>${st.toLocaleString()}${isAtm ? " (ATM)" : ""}</strong></td>
+        <td class="${peChg >= 0 ? "pos" : "neg"}">${fmtShort(peChg)}</td>
         <td>${ceOi.toLocaleString()}</td>
         <td class="${ceChg >= 0 ? "neg" : "pos"}">${fmtShort(ceChg)}</td>
         <td>${zoneHtml}</td>
@@ -336,24 +366,50 @@ function renderAll() {
   });
 
   const ocBias = sumPeChg - sumCeChg;
-  const isBull = (fiiProScore + ocBias > 0) && vwap === "above" && pcr >= 0.9;
-  const isStrongBear = (fiiProScore + ocBias < 0) && vwap === "below" && pcr < 0.9;
+  const bearChecks = [
+    fiiProScore < 0,
+    pcr < 0.85,
+    vwap === "below",
+    ocBias < 0
+  ].filter(Boolean).length;
+  const bullChecks = [
+    fiiProScore > 0,
+    pcr > 1.15,
+    vwap === "above",
+    ocBias > 0
+  ].filter(Boolean).length;
 
   const dirBox = document.getElementById("dirBox");
   const dirVal = document.getElementById("dirVal");
-  dirBox.className = "dir-box " + (isBull ? "bull" : "bear");
-  dirVal.textContent = isBull ? "BULLISH" : isStrongBear ? "STRONGLY BEARISH" : "BEARISH";
+  const confSub = document.getElementById("confSub");
+
+  let biasText = "SIDEWAYS / NO-TRADE";
+  let score = Math.max(bearChecks, bullChecks);
+  if (bearChecks >= 3) {
+    dirBox.className = "dir-box bear";
+    dirVal.textContent = bearChecks === 4 ? "STRONGLY BEARISH" : "BEARISH";
+    biasText = "Bearish";
+  } else if (bullChecks >= 3) {
+    dirBox.className = "dir-box bull";
+    dirVal.textContent = bullChecks === 4 ? "STRONGLY BULLISH" : "BULLISH";
+    biasText = "Bullish";
+  } else {
+    dirBox.className = "dir-box flat";
+    dirVal.textContent = "SIDEWAYS / NO-TRADE";
+  }
+  confSub.textContent = `Confluence: ${score}/4 (${score >= 3 ? "High Conviction" : "Low Conviction"})`;
 
   document.getElementById("kpiRow").innerHTML = `
     <div class="card"><div class="lbl">CMP (${idx})</div><div class="num">${cmp.toLocaleString()}</div></div>
+    <div class="card"><div class="lbl">Max Pain</div><div class="num">${maxPain.toLocaleString()}</div></div>
     <div class="card"><div class="lbl">Support</div><div class="num pos">${supStrike.toLocaleString()}</div></div>
     <div class="card"><div class="lbl">Resistance</div><div class="num neg">${resStrike.toLocaleString()}</div></div>
     <div class="card"><div class="lbl">FII + Pro</div><div class="num ${fiiProScore >= 0 ? "pos" : "neg"}">${fmtShort(fiiProScore)}</div></div>
   `;
 
   document.getElementById("conclusionText").innerHTML =
-    `<strong>Conclusion:</strong> Support at <strong>${supStrike.toLocaleString()}</strong> (PE OI), Resistance at <strong>${resStrike.toLocaleString()}</strong> (CE OI). ` +
-    `PCR <strong>${pcr.toFixed(2)}</strong>, FII+Pro <strong>${fmtShort(fiiProScore)}</strong>. Bias: <strong>${isBull ? "Bullish" : "Bearish"}</strong>.`;
+    `<strong>Conclusion:</strong> Max Pain <strong>${maxPain.toLocaleString()}</strong>, Support <strong>${supStrike.toLocaleString()}</strong>, Resistance <strong>${resStrike.toLocaleString()}</strong>. ` +
+    `PCR <strong>${pcr.toFixed(2)}</strong>, Confluence <strong>${score}/4</strong>. Bias: <strong>${biasText}</strong>.`;
 }
 
 loadAndRender();
