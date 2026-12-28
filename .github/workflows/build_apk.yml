@@ -23,18 +23,27 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: "34.0.0"
 
-      - name: Prepare web folder
+      - name: Prepare web folder and Capacitor config
         run: |
           mkdir -p www
           cp index.html www/
           [ -f data.json ] && cp data.json www/ || true
           [ -f option_chain.json ] && cp option_chain.json www/ || true
+          cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.dipak.fiidiiradar",
+            "appName": "FII DII Radar",
+            "webDir": "www"
+          }
+          EOF
 
-      - name: Install Capacitor
+      - name: Install Capacitor and sync Android
         run: |
           npm install
-          npx cap init "FII DII Radar" "com.dipak.fiidiiradar" --web-dir www
           npx cap add android
           npx cap sync android
 
